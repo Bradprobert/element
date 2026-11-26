@@ -1,0 +1,33 @@
+{
+  "name": "@element/ui-vision",
+  "version": "0.0.1",
+  "description": "Ultra-low-latency local pipeline that locates Android UI elements and returns device-scaled tap coordinates. Does not call ADB.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "models"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit"
+  },
+  "dependencies": {
+    "onnxruntime-node": "^1.18.0",
+    "sharp": "^0.33.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "tsup": "^8.0.0",
+    "vitest": "^1.4.0",
+    "@types/node": "^20.11.0"
+  }
+}

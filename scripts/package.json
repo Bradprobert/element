@@ -1,0 +1,16 @@
+{
+  "name": "element-scripts",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Workspace glue scripts: model promotion, manifest validation, latency regression benchmarking.",
+  "type": "module",
+  "scripts": {
+    "promote-models": "tsx promote-models.ts",
+    "check-manifest": "tsx ci/check-manifest.ts",
+    "bench": "tsx bench/latency-regression.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

@@ -1,0 +1,6 @@
+# Placeholder MobileNetV3-Small classifier hyperparameters. TODO: tune.
+model: mobilenetv3_small
+imgsz: 224
+epochs: 50
+batch: 64
+lr0: 0.001

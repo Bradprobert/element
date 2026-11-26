@@ -1,0 +1,6 @@
+src/
+test/
+examples/
+*.test.ts
+tsconfig*.json
+vitest.config.ts

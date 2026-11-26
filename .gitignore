@@ -1,0 +1,11 @@
+# Root-level ignores shared across all sub-projects.
+# Each sub-project may also have its own, more specific .gitignore.
+
+node_modules/
+dist/
+.venv/
+__pycache__/
+data/
+artifacts/
+*.onnx
+.DS_Store

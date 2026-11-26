@@ -1,0 +1,34 @@
+[project]
+name = "figma-ui-trainer"
+version = "0.0.1"
+description = "Trains fast-path (YOLOv8-nano) and precision-path (MobileSAM + MobileNetV3-Small) models for locating Android UI elements, using public-dataset pretraining + Figma-derived fine-tuning data, and exports quantized ONNX artifacts + manifest.json for @element/ui-vision."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  # Training (fast path)
+  "ultralytics",
+  # ONNX export / graph optimization / quantization
+  "onnx",
+  "onnxruntime",
+  "onnxoptimizer",
+  # NOTE: onnxruntime's transformer graph-optimizer tool; pin once export.py
+  # actually depends on a specific API surface.
+  "onnxruntime-tools",
+  # Data models / config
+  "pydantic",
+  "pydantic-settings",
+  # Figma REST API client
+  "requests",
+  # Tests
+  "pytest",
+]
+
+[tool.uv]
+# TODO: add dev-dependency-groups (lint/format) once tooling choices are made.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/figma_ui_trainer"]

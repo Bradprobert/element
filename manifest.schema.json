@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://element.local/schemas/manifest.schema.json",
+  "title": "UI Vision Model Artifact Manifest",
+  "description": "Shared contract between figma-ui-trainer (producer) and ui-vision-inference + scripts (consumers). Describes one exported model artifact version.",
+  "type": "object",
+  "required": [
+    "modelVersion",
+    "inputShape",
+    "letterbox",
+    "labelMap",
+    "quantization",
+    "executionProvidersTested",
+    "latencyMs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "modelVersion": {
+      "type": "string",
+      "description": "Version identifier for this export, e.g. '0.1.0' or '0.1.0-stub'.",
+      "pattern": "^[0-9A-Za-z._-]+$"
+    },
+    "inputShape": {
+      "type": "array",
+      "description": "Static [width, height] the ONNX graph was exported with, e.g. [640, 640].",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "letterbox": {
+      "type": "object",
+      "description": "Padding/scale applied to fit the original image into inputShape; needed to un-letterbox detections.",
+      "required": ["padTop", "padBottom", "padLeft", "padRight", "scale"],
+      "additionalProperties": false,
+      "properties": {
+        "padTop": { "type": "number", "minimum": 0 },
+        "padBottom": { "type": "number", "minimum": 0 },
+        "padLeft": { "type": "number", "minimum": 0 },
+        "padRight": { "type": "number", "minimum": 0 },
+        "scale": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "labelMap": {
+      "type": "object",
+      "description": "Maps string class-index to class name; must match labels/labels.yaml taxonomy.",
+      "additionalProperties": { "type": "string" }
+    },
+    "quantization": {
+      "type": "string",
+      "enum": ["fp32", "int8"]
+    },
+    "executionProvidersTested": {
+      "type": "array",
+      "description": "ONNX Runtime execution providers this artifact was validated against.",
+      "items": {
+        "type": "string",
+        "enum": ["cpu", "cuda", "coreml", "directml"]
+      },
+      "minItems": 1
+    },
+    "latencyMs": {
+      "type": "object",
+      "description": "Measured latency percentiles per inference path.",
+      "additionalProperties": false,
+      "properties": {
+        "fastPath": { "$ref": "#/$defs/percentiles" },
+        "precisionPath": { "$ref": "#/$defs/percentiles" }
+      },
+      "minProperties": 1
+    }
+  },
+  "$defs": {
+    "percentiles": {
+      "type": "object",
+      "required": ["p50", "p95", "p99"],
+      "additionalProperties": false,
+      "properties": {
+        "p50": { "type": "number", "minimum": 0 },
+        "p95": { "type": "number", "minimum": 0 },
+        "p99": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

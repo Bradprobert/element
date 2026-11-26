@@ -1,0 +1,7 @@
+# Placeholder YOLOv8-nano hyperparameters. TODO: tune for real training runs.
+model: yolov8n.pt
+imgsz: 640
+epochs: 100
+batch: 16
+lr0: 0.01
+optimizer: auto

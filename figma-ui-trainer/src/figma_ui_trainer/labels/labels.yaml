@@ -1,0 +1,14 @@
+# Placeholder UI element class taxonomy. TODO: refine against real Figma
+# component naming conventions and public-dataset label sets.
+- button
+- text_input
+- checkbox
+- radio
+- toggle
+- icon
+- text_label
+- image
+- tab
+- list_item
+- card
+- dropdown
