@@ -1,6 +1,6 @@
 # element
 
-**Sub-20ms, zero-token local UI vision for mobile agents — trained purely on open-source UI libraries & Figma, shipped as an Apache-2.0 Python `stdio` MCP server.**
+**Sub-10ms, zero-token local UI vision for mobile agents — trained purely on open-source UI libraries & Figma, shipped as an Apache-2.0 Python `stdio` MCP server.**
 
 `element` replaces slow, expensive multimodal vision LLM calls in Android & iOS agent loops with a tiny local YOLOv8-nano ONNX detector (`384×640` portrait static shape) and exposes it through `element-mcp` over standard MCP `stdio`.
 
