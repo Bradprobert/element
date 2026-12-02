@@ -1,0 +1,44 @@
+# Registry of permissively licensed open-source Figma Community UI kits for FigmaRestSource.
+# Duplicate any Community kit into your Figma account, replace `file_key` with your duplicate's
+# key (from figma.com/design/<file_key>/...), set `enabled: true`, and export FIGMA_API_TOKEN.
+
+kits:
+  - id: material3-design-kit
+    name: "Material 3 Design Kit (Google)"
+    file_key: "REPLACE_WITH_YOUR_M3_DUPLICATE_KEY"
+    platform: android
+    license: "Apache-2.0"
+    enabled: false
+    notes: "Official Google Material 3 Figma Community kit; duplicate to enable REST scraping & plugin synthesis."
+
+  - id: ios18-design-kit
+    name: "iOS 18 & iPadOS 18 Design Kit"
+    file_key: "REPLACE_WITH_YOUR_IOS18_DUPLICATE_KEY"
+    platform: ios
+    license: "CC-BY-4.0"
+    enabled: false
+    notes: "Community iOS 18 UI kit (switches, segmented tabs, Cupertino pickers, action sheets)."
+
+  - id: ionic-mobile-kit
+    name: "Ionic Framework Mobile UI Kit"
+    file_key: "REPLACE_WITH_YOUR_IONIC_DUPLICATE_KEY"
+    platform: both
+    license: "MIT"
+    enabled: false
+    notes: "Cross-platform Ionic MD & iOS mobile components."
+
+  - id: antd-mobile-kit
+    name: "Ant Design Mobile UI Kit"
+    file_key: "REPLACE_WITH_YOUR_ANTD_MOBILE_DUPLICATE_KEY"
+    platform: both
+    license: "MIT"
+    enabled: false
+    notes: "Dense mobile commerce/fintech lists, cards, pickers, and inputs."
+
+  - id: shadcn-mobile-kit
+    name: "shadcn/ui Mobile Kit"
+    file_key: "REPLACE_WITH_YOUR_SHADCN_MOBILE_KEY"
+    platform: both
+    license: "MIT"
+    enabled: false
+    notes: "Modern Radix/Tailwind mobile app primitives."

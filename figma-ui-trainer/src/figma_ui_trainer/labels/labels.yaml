@@ -12,3 +12,4 @@
 - list_item
 - card
 - dropdown
+- spinner   # loading indicator (circular/indeterminate); appended last to keep ids 0-11 stable

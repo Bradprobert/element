@@ -1,0 +1,12 @@
+{
+  "name": "element · Clean-Room UI Data Factory",
+  "id": "element-ui-data-factory",
+  "api": "1.0.0",
+  "main": "dist/code.js",
+  "ui": "dist/ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}

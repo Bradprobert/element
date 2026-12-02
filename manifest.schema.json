@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://element.local/schemas/manifest.schema.json",
   "title": "UI Vision Model Artifact Manifest",
-  "description": "Shared contract between figma-ui-trainer (producer) and ui-vision-inference + scripts (consumers). Describes one exported model artifact version.",
+  "description": "Shared contract between figma-ui-trainer (producer) and element-mcp (consumer). Describes one exported model artifact version.",
   "type": "object",
   "required": [
     "modelVersion",
@@ -17,19 +17,19 @@
   "properties": {
     "modelVersion": {
       "type": "string",
-      "description": "Version identifier for this export, e.g. '0.1.0' or '0.1.0-stub'.",
+      "description": "Version identifier for this export, e.g. '0.1.0' or '0.1.0-alpha'.",
       "pattern": "^[0-9A-Za-z._-]+$"
     },
     "inputShape": {
       "type": "array",
-      "description": "Static [width, height] the ONNX graph was exported with, e.g. [640, 640].",
+      "description": "Static [width, height] the ONNX graph was exported with, e.g. [384, 640] (portrait default) or [640, 640].",
       "items": { "type": "integer", "minimum": 1 },
       "minItems": 2,
       "maxItems": 2
     },
     "letterbox": {
       "type": "object",
-      "description": "Padding/scale applied to fit the original image into inputShape; needed to un-letterbox detections.",
+      "description": "Padding/scale metadata for a reference frame; runtime computes exact per-frame letterbox for inputShape.",
       "required": ["padTop", "padBottom", "padLeft", "padRight", "scale"],
       "additionalProperties": false,
       "properties": {
@@ -67,6 +67,20 @@
         "precisionPath": { "$ref": "#/$defs/percentiles" }
       },
       "minProperties": 1
+    },
+    "sha256": {
+      "type": "string",
+      "description": "SHA-256 hex digest of fast_path.onnx for release integrity verification.",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "license": {
+      "type": "string",
+      "description": "Open-source license governing the weights and training provenance, e.g. 'Apache-2.0'."
+    },
+    "trainingSources": {
+      "type": "array",
+      "description": "Clean-room training data sources used to train this artifact.",
+      "items": { "type": "string" }
     }
   },
   "$defs": {

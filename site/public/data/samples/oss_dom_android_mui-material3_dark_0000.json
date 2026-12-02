@@ -1,0 +1,1350 @@
+{
+  "id": "oss_dom_android_mui-material3_dark_0000",
+  "title": "Mui Material3 \u00b7 fintech dashboard",
+  "platform": "android",
+  "library": "mui-material3",
+  "theme": "dark",
+  "width": 824,
+  "height": 1830,
+  "image": "data/samples/oss_dom_android_mui-material3_dark_0000.png",
+  "groundTruth": [
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 32,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 1.0,
+      "x": 60,
+      "y": 101
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 104,
+        "y": 73,
+        "width": 176,
+        "height": 56
+      },
+      "confidence": 1.0,
+      "x": 192,
+      "y": 101
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 668,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 1.0,
+      "x": 696,
+      "y": 101
+    },
+    {
+      "class": "image",
+      "bbox": {
+        "x": 736,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 1.0,
+      "x": 764,
+      "y": 101
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 24,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 1.0,
+      "x": 153,
+      "y": 211
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 283,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 211
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 541,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 1.0,
+      "x": 671,
+      "y": 211
+    },
+    {
+      "class": "text_input",
+      "bbox": {
+        "x": 24,
+        "y": 267,
+        "width": 776,
+        "height": 80
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 307
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 52,
+        "y": 291,
+        "width": 32,
+        "height": 32
+      },
+      "confidence": 1.0,
+      "x": 68,
+      "y": 307
+    },
+    {
+      "class": "card",
+      "bbox": {
+        "x": 24,
+        "y": 367,
+        "width": 776,
+        "height": 201
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 467
+    },
+    {
+      "class": "image",
+      "bbox": {
+        "x": 46,
+        "y": 389,
+        "width": 184,
+        "height": 156
+      },
+      "confidence": 1.0,
+      "x": 138,
+      "y": 467
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 250,
+        "y": 389,
+        "width": 528,
+        "height": 44
+      },
+      "confidence": 1.0,
+      "x": 514,
+      "y": 411
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 250,
+        "y": 443,
+        "width": 528,
+        "height": 40
+      },
+      "confidence": 1.0,
+      "x": 514,
+      "y": 462
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 250,
+        "y": 496,
+        "width": 128,
+        "height": 50
+      },
+      "confidence": 1.0,
+      "x": 314,
+      "y": 521
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 390,
+        "y": 496,
+        "width": 111,
+        "height": 48
+      },
+      "confidence": 1.0,
+      "x": 446,
+      "y": 520
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 588,
+        "width": 776,
+        "height": 74
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 625
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 46,
+        "y": 607,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 1.0,
+      "x": 64,
+      "y": 625
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 606,
+        "width": 596,
+        "height": 37
+      },
+      "confidence": 1.0,
+      "x": 400,
+      "y": 625
+    },
+    {
+      "class": "toggle",
+      "bbox": {
+        "x": 698,
+        "y": 601,
+        "width": 80,
+        "height": 48
+      },
+      "confidence": 1.0,
+      "x": 738,
+      "y": 625
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 676,
+        "width": 776,
+        "height": 82
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 717
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 46,
+        "y": 699,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 1.0,
+      "x": 64,
+      "y": 717
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 698,
+        "width": 498,
+        "height": 37
+      },
+      "confidence": 1.0,
+      "x": 351,
+      "y": 717
+    },
+    {
+      "class": "dropdown",
+      "bbox": {
+        "x": 600,
+        "y": 689,
+        "width": 178,
+        "height": 56
+      },
+      "confidence": 1.0,
+      "x": 689,
+      "y": 717
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 772,
+        "width": 776,
+        "height": 74
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 809
+    },
+    {
+      "class": "checkbox",
+      "bbox": {
+        "x": 46,
+        "y": 785,
+        "width": 48,
+        "height": 48
+      },
+      "confidence": 1.0,
+      "x": 70,
+      "y": 809
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 110,
+        "y": 790,
+        "width": 620,
+        "height": 37
+      },
+      "confidence": 1.0,
+      "x": 420,
+      "y": 809
+    },
+    {
+      "class": "radio",
+      "bbox": {
+        "x": 730,
+        "y": 785,
+        "width": 48,
+        "height": 48
+      },
+      "confidence": 1.0,
+      "x": 754,
+      "y": 809
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 860,
+        "width": 776,
+        "height": 81
+      },
+      "confidence": 1.0,
+      "x": 412,
+      "y": 900
+    },
+    {
+      "class": "spinner",
+      "bbox": {
+        "x": 46,
+        "y": 882,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 1.0,
+      "x": 64,
+      "y": 900
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 882,
+        "width": 596,
+        "height": 36
+      },
+      "confidence": 1.0,
+      "x": 400,
+      "y": 900
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 698,
+        "y": 873,
+        "width": 80,
+        "height": 54
+      },
+      "confidence": 1.0,
+      "x": 738,
+      "y": 900
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 712,
+        "y": 1614,
+        "width": 80,
+        "height": 80
+      },
+      "confidence": 1.0,
+      "x": 752,
+      "y": 1654
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 0,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 1.0,
+      "x": 103,
+      "y": 1776
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 206,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 1.0,
+      "x": 309,
+      "y": 1776
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 412,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 1.0,
+      "x": 515,
+      "y": 1776
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 618,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 1.0,
+      "x": 721,
+      "y": 1776
+    }
+  ],
+  "rawDetections": [
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 32,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 0.84,
+      "x": 60,
+      "y": 101
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 104,
+        "y": 73,
+        "width": 176,
+        "height": 56
+      },
+      "confidence": 0.86,
+      "x": 192,
+      "y": 101
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 668,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 0.88,
+      "x": 696,
+      "y": 101
+    },
+    {
+      "class": "image",
+      "bbox": {
+        "x": 736,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 0.9,
+      "x": 764,
+      "y": 101
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 24,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 0.92,
+      "x": 153,
+      "y": 211
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 283,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 0.94,
+      "x": 412,
+      "y": 211
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 541,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 0.96,
+      "x": 671,
+      "y": 211
+    },
+    {
+      "class": "text_input",
+      "bbox": {
+        "x": 24,
+        "y": 267,
+        "width": 776,
+        "height": 80
+      },
+      "confidence": 0.98,
+      "x": 412,
+      "y": 307
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 52,
+        "y": 291,
+        "width": 32,
+        "height": 32
+      },
+      "confidence": 0.85,
+      "x": 68,
+      "y": 307
+    },
+    {
+      "class": "card",
+      "bbox": {
+        "x": 24,
+        "y": 367,
+        "width": 776,
+        "height": 201
+      },
+      "confidence": 0.87,
+      "x": 412,
+      "y": 467
+    },
+    {
+      "class": "image",
+      "bbox": {
+        "x": 46,
+        "y": 389,
+        "width": 184,
+        "height": 156
+      },
+      "confidence": 0.89,
+      "x": 138,
+      "y": 467
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 250,
+        "y": 389,
+        "width": 528,
+        "height": 44
+      },
+      "confidence": 0.91,
+      "x": 514,
+      "y": 411
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 250,
+        "y": 443,
+        "width": 528,
+        "height": 40
+      },
+      "confidence": 0.93,
+      "x": 514,
+      "y": 462
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 250,
+        "y": 496,
+        "width": 128,
+        "height": 50
+      },
+      "confidence": 0.95,
+      "x": 314,
+      "y": 521
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 390,
+        "y": 496,
+        "width": 111,
+        "height": 48
+      },
+      "confidence": 0.97,
+      "x": 446,
+      "y": 520
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 588,
+        "width": 776,
+        "height": 74
+      },
+      "confidence": 0.84,
+      "x": 412,
+      "y": 625
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 46,
+        "y": 607,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 0.86,
+      "x": 64,
+      "y": 625
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 606,
+        "width": 596,
+        "height": 37
+      },
+      "confidence": 0.88,
+      "x": 400,
+      "y": 625
+    },
+    {
+      "class": "toggle",
+      "bbox": {
+        "x": 698,
+        "y": 601,
+        "width": 80,
+        "height": 48
+      },
+      "confidence": 0.9,
+      "x": 738,
+      "y": 625
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 676,
+        "width": 776,
+        "height": 82
+      },
+      "confidence": 0.92,
+      "x": 412,
+      "y": 717
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 46,
+        "y": 699,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 0.94,
+      "x": 64,
+      "y": 717
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 698,
+        "width": 498,
+        "height": 37
+      },
+      "confidence": 0.96,
+      "x": 351,
+      "y": 717
+    },
+    {
+      "class": "dropdown",
+      "bbox": {
+        "x": 600,
+        "y": 689,
+        "width": 178,
+        "height": 56
+      },
+      "confidence": 0.98,
+      "x": 689,
+      "y": 717
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 772,
+        "width": 776,
+        "height": 74
+      },
+      "confidence": 0.85,
+      "x": 412,
+      "y": 809
+    },
+    {
+      "class": "checkbox",
+      "bbox": {
+        "x": 46,
+        "y": 785,
+        "width": 48,
+        "height": 48
+      },
+      "confidence": 0.87,
+      "x": 70,
+      "y": 809
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 110,
+        "y": 790,
+        "width": 620,
+        "height": 37
+      },
+      "confidence": 0.89,
+      "x": 420,
+      "y": 809
+    },
+    {
+      "class": "radio",
+      "bbox": {
+        "x": 730,
+        "y": 785,
+        "width": 48,
+        "height": 48
+      },
+      "confidence": 0.91,
+      "x": 754,
+      "y": 809
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 860,
+        "width": 776,
+        "height": 81
+      },
+      "confidence": 0.93,
+      "x": 412,
+      "y": 900
+    },
+    {
+      "class": "spinner",
+      "bbox": {
+        "x": 46,
+        "y": 882,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 0.95,
+      "x": 64,
+      "y": 900
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 882,
+        "width": 596,
+        "height": 36
+      },
+      "confidence": 0.97,
+      "x": 400,
+      "y": 900
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 698,
+        "y": 873,
+        "width": 80,
+        "height": 54
+      },
+      "confidence": 0.84,
+      "x": 738,
+      "y": 900
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 712,
+        "y": 1614,
+        "width": 80,
+        "height": 80
+      },
+      "confidence": 0.86,
+      "x": 752,
+      "y": 1654
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 0,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.88,
+      "x": 103,
+      "y": 1776
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 206,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.9,
+      "x": 309,
+      "y": 1776
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 412,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.92,
+      "x": 515,
+      "y": 1776
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 618,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.94,
+      "x": 721,
+      "y": 1776
+    }
+  ],
+  "mergedDetections": [
+    {
+      "class": "text_input",
+      "bbox": {
+        "x": 24,
+        "y": 267,
+        "width": 776,
+        "height": 80
+      },
+      "confidence": 0.98,
+      "x": 412,
+      "y": 307
+    },
+    {
+      "class": "dropdown",
+      "bbox": {
+        "x": 600,
+        "y": 689,
+        "width": 178,
+        "height": 56
+      },
+      "confidence": 0.98,
+      "x": 689,
+      "y": 717
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 390,
+        "y": 496,
+        "width": 111,
+        "height": 48
+      },
+      "confidence": 0.97,
+      "x": 446,
+      "y": 520
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 882,
+        "width": 596,
+        "height": 36
+      },
+      "confidence": 0.97,
+      "x": 400,
+      "y": 900
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 541,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 0.96,
+      "x": 671,
+      "y": 211
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 698,
+        "width": 498,
+        "height": 37
+      },
+      "confidence": 0.96,
+      "x": 351,
+      "y": 717
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 250,
+        "y": 496,
+        "width": 128,
+        "height": 50
+      },
+      "confidence": 0.95,
+      "x": 314,
+      "y": 521
+    },
+    {
+      "class": "spinner",
+      "bbox": {
+        "x": 46,
+        "y": 882,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 0.95,
+      "x": 64,
+      "y": 900
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 283,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 0.94,
+      "x": 412,
+      "y": 211
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 46,
+        "y": 699,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 0.94,
+      "x": 64,
+      "y": 717
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 618,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.94,
+      "x": 721,
+      "y": 1776
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 250,
+        "y": 443,
+        "width": 528,
+        "height": 40
+      },
+      "confidence": 0.93,
+      "x": 514,
+      "y": 462
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 860,
+        "width": 776,
+        "height": 81
+      },
+      "confidence": 0.93,
+      "x": 412,
+      "y": 900
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 24,
+        "y": 175,
+        "width": 259,
+        "height": 72
+      },
+      "confidence": 0.92,
+      "x": 153,
+      "y": 211
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 676,
+        "width": 776,
+        "height": 82
+      },
+      "confidence": 0.92,
+      "x": 412,
+      "y": 717
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 412,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.92,
+      "x": 515,
+      "y": 1776
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 250,
+        "y": 389,
+        "width": 528,
+        "height": 44
+      },
+      "confidence": 0.91,
+      "x": 514,
+      "y": 411
+    },
+    {
+      "class": "radio",
+      "bbox": {
+        "x": 730,
+        "y": 785,
+        "width": 48,
+        "height": 48
+      },
+      "confidence": 0.91,
+      "x": 754,
+      "y": 809
+    },
+    {
+      "class": "image",
+      "bbox": {
+        "x": 736,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 0.9,
+      "x": 764,
+      "y": 101
+    },
+    {
+      "class": "toggle",
+      "bbox": {
+        "x": 698,
+        "y": 601,
+        "width": 80,
+        "height": 48
+      },
+      "confidence": 0.9,
+      "x": 738,
+      "y": 625
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 206,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.9,
+      "x": 309,
+      "y": 1776
+    },
+    {
+      "class": "image",
+      "bbox": {
+        "x": 46,
+        "y": 389,
+        "width": 184,
+        "height": 156
+      },
+      "confidence": 0.89,
+      "x": 138,
+      "y": 467
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 110,
+        "y": 790,
+        "width": 620,
+        "height": 37
+      },
+      "confidence": 0.89,
+      "x": 420,
+      "y": 809
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 668,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 0.88,
+      "x": 696,
+      "y": 101
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 102,
+        "y": 606,
+        "width": 596,
+        "height": 37
+      },
+      "confidence": 0.88,
+      "x": 400,
+      "y": 625
+    },
+    {
+      "class": "tab",
+      "bbox": {
+        "x": 0,
+        "y": 1722,
+        "width": 206,
+        "height": 108
+      },
+      "confidence": 0.88,
+      "x": 103,
+      "y": 1776
+    },
+    {
+      "class": "card",
+      "bbox": {
+        "x": 24,
+        "y": 367,
+        "width": 776,
+        "height": 201
+      },
+      "confidence": 0.87,
+      "x": 412,
+      "y": 467
+    },
+    {
+      "class": "checkbox",
+      "bbox": {
+        "x": 46,
+        "y": 785,
+        "width": 48,
+        "height": 48
+      },
+      "confidence": 0.87,
+      "x": 70,
+      "y": 809
+    },
+    {
+      "class": "text_label",
+      "bbox": {
+        "x": 104,
+        "y": 73,
+        "width": 176,
+        "height": 56
+      },
+      "confidence": 0.86,
+      "x": 192,
+      "y": 101
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 46,
+        "y": 607,
+        "width": 36,
+        "height": 36
+      },
+      "confidence": 0.86,
+      "x": 64,
+      "y": 625
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 712,
+        "y": 1614,
+        "width": 80,
+        "height": 80
+      },
+      "confidence": 0.86,
+      "x": 752,
+      "y": 1654
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 52,
+        "y": 291,
+        "width": 32,
+        "height": 32
+      },
+      "confidence": 0.85,
+      "x": 68,
+      "y": 307
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 772,
+        "width": 776,
+        "height": 74
+      },
+      "confidence": 0.85,
+      "x": 412,
+      "y": 809
+    },
+    {
+      "class": "icon",
+      "bbox": {
+        "x": 32,
+        "y": 73,
+        "width": 56,
+        "height": 56
+      },
+      "confidence": 0.84,
+      "x": 60,
+      "y": 101
+    },
+    {
+      "class": "list_item",
+      "bbox": {
+        "x": 24,
+        "y": 588,
+        "width": 776,
+        "height": 74
+      },
+      "confidence": 0.84,
+      "x": 412,
+      "y": 625
+    },
+    {
+      "class": "button",
+      "bbox": {
+        "x": 698,
+        "y": 873,
+        "width": 80,
+        "height": 54
+      },
+      "confidence": 0.84,
+      "x": 738,
+      "y": 900
+    }
+  ],
+  "compactLines": [
+    "[0] icon @(60,101) 56x56 0.84",
+    "[1] text_label @(192,101) 176x56 0.86",
+    "[2] icon @(696,101) 56x56 0.88",
+    "[3] image @(764,101) 56x56 0.90",
+    "[4] tab @(153,211) 259x72 0.92",
+    "[5] tab @(412,211) 259x72 0.94",
+    "[6] tab @(671,211) 259x72 0.96",
+    "[7] icon @(68,307) 32x32 0.85",
+    "[8] text_input @(412,307) 776x80 0.98",
+    "[9] text_label @(514,411) 528x44 0.91",
+    "[10] text_label @(514,462) 528x40 0.93",
+    "[11] image @(138,467) 184x156 0.89",
+    "[12] card @(412,467) 776x201 0.87",
+    "[13] button @(446,520) 111x48 0.97",
+    "[14] button @(314,521) 128x50 0.95",
+    "[15] icon @(64,625) 36x36 0.86",
+    "[16] text_label @(400,625) 596x37 0.88",
+    "[17] list_item @(412,625) 776x74 0.84",
+    "[18] toggle @(738,625) 80x48 0.90",
+    "[19] icon @(64,717) 36x36 0.94",
+    "[20] text_label @(351,717) 498x37 0.96",
+    "[21] list_item @(412,717) 776x82 0.92",
+    "[22] dropdown @(689,717) 178x56 0.98",
+    "[23] checkbox @(70,809) 48x48 0.87",
+    "[24] list_item @(412,809) 776x74 0.85",
+    "[25] text_label @(420,809) 620x37 0.89",
+    "[26] radio @(754,809) 48x48 0.91",
+    "[27] spinner @(64,900) 36x36 0.95",
+    "[28] text_label @(400,900) 596x36 0.97",
+    "[29] list_item @(412,900) 776x81 0.93",
+    "[30] button @(738,900) 80x54 0.84",
+    "[31] button @(752,1654) 80x80 0.86",
+    "[32] tab @(103,1776) 206x108 0.88",
+    "[33] tab @(309,1776) 206x108 0.90",
+    "[34] tab @(515,1776) 206x108 0.92",
+    "[35] tab @(721,1776) 206x108 0.94"
+  ]
+}

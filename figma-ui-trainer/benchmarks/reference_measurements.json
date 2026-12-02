@@ -1,0 +1,32 @@
+{
+  "model": {
+    "name": "YOLOv8n",
+    "params": 3013383,
+    "gflops_640": 8.2,
+    "gflops_384x640": 4.9,
+    "onnx_fp32_mb": 12.2
+  },
+  "targets": {
+    "contract_e2e_ms": 50,
+    "fast_path_ms": [15, 35],
+    "cache_hit_ms": 10
+  },
+  "node_prototype": {
+    "configs": [
+      { "name": "PNG · 640x640 · CPU", "decode_resize_pad": 32.0, "tensorize": 1.6, "inference": 44.4, "e2e_p50": 78.0 },
+      { "name": "PNG · 384x640 · CPU", "decode_resize_pad": 32.0, "tensorize": 1.0, "inference": 29.0, "e2e_p50": 62.0 },
+      { "name": "RGBA · 384x640 · CPU", "decode_resize_pad": 9.4, "tensorize": 1.0, "inference": 30.6, "e2e_p50": 41.0 },
+      { "name": "RGBA · 384x640 · CoreML", "decode_resize_pad": 6.0, "tensorize": 1.0, "inference": 14.1, "sum_of_p50": 21.1 }
+    ]
+  },
+  "capture_adb_emulator": [
+    { "method": "screencap -p (PNG)", "fps": 3.9, "p50_ms": 255, "p95_ms": 411 },
+    { "method": "screencap raw RGBA", "fps": 0.8, "p50_ms": 1234, "p95_ms": 1650 },
+    { "method": "screenrecord H.264 540x1200", "fps": 60.0, "frame_gap_p50_ms": 16.6 }
+  ],
+  "live_loop_540x1200_stream": [
+    { "config": "CPU · 640x640 · FP32", "processed_fps": 16.4, "infer_p50_ms": 49.0, "frame_to_result_p50_ms": 71.0, "frame_to_result_p95_ms": 141.0 },
+    { "config": "CPU · 384x640 · FP32", "processed_fps": 19.9, "infer_p50_ms": 35.0, "frame_to_result_p50_ms": 49.0, "frame_to_result_p95_ms": 99.0 },
+    { "config": "CoreML · 384x640 · FP32", "processed_fps": 46.3, "infer_p50_ms": 8.7, "frame_to_result_p50_ms": 14.0, "frame_to_result_p95_ms": 23.0 }
+  ]
+}

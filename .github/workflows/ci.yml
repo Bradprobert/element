@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test figma-ui-trainer
+        working-directory: figma-ui-trainer
+        run: |
+          pip install -e .
+          pytest
+      - name: Test element-mcp
+        working-directory: element-mcp
+        run: |
+          pip install -e ".[dev]"
+          pytest
+
+  node-builds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build figma-data-plugin
+        working-directory: figma-data-plugin
+        run: |
+          npm ci || npm install
+          npm run typecheck
+          npm run build
+      - name: Build dom-synth
+        working-directory: data-factory/dom-synth
+        run: |
+          npm ci || npm install
+          npm run build
+      - name: Build GitHub Pages site
+        working-directory: site
+        run: |
+          npm ci || npm install
+          npm run build

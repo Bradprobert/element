@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>element · training dashboard</title>
+<style>
+:root{--bg:#040712;--card:rgba(16,23,46,.86);--card2:rgba(11,16,33,.92);--ink:#e6ebff;--mute:#93a0c8;--line:rgba(110,168,254,.16);--acc:#6ea8fe;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 12% -8%,rgba(37,99,235,.22),transparent 60%),radial-gradient(900px 550px at 88% 4%,rgba(139,92,246,.18),transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif;min-height:100vh}
+main{max-width:1200px;margin:0 auto;padding:28px 22px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(18px);box-shadow:0 20px 50px rgba(0,0,0,.5)}h1{margin:0;font-size:24px;background:linear-gradient(90deg,#fff,#7dd3fc 45%,#c4b5fd);-webkit-background-clip:text;color:transparent}
+.live{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;font-family:ui-monospace,Menlo,monospace}.dot{width:10px;height:10px;border-radius:50%;background:var(--bad)}.dot.on{background:var(--ok);box-shadow:0 0 12px var(--ok);animation:p 1.6s infinite}@keyframes p{50%{opacity:.45}}
+.grid{display:grid;gap:14px;margin-top:16px}.g3{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(480px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}.kpi b{display:block;font-size:24px}.kpi span{color:var(--mute);font-size:12px}.ok{color:var(--ok)}.no{color:var(--bad)}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:16px 18px;backdrop-filter:blur(18px);box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04)}
+h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:26px 0 0}h3{margin:0 0 8px;font-size:15px}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.queued{background:#2a3558;color:#aab6e0}.running,.starting{background:#0b3d63;color:#7dd3fc}.evaluating{background:#4a2a6b;color:#d8b4fe}.done,.trained{background:#064e3b;color:#6ee7b7}.failed,.stalled{background:#5f1a1a;color:#fca5a5}
+.bar{height:9px;background:#0b1230;border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:4px 0 8px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#6ea8fe,#a78bfa);transition:width .6s}
+.kv{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px}.kv span:nth-child(odd){color:var(--mute)}.kv span:nth-child(even){text-align:right;font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+svg{width:100%;height:auto;display:block}.ax{fill:var(--mute);font-size:10px}.gl{stroke:#243055;stroke-width:1}.err{color:var(--bad);font:12px ui-monospace,monospace;white-space:pre-wrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{color:var(--mute);font-size:12px;margin-top:6px}
+</style></head><body><main>
+<header><h1>element · training dashboard</h1><div class="live"><span id="dot" class="dot"></span><span id="conn">connecting…</span><span id="upd"></span></div></header>
+<h2>learning-curve runs</h2><div id="runs" class="grid g3"></div>
+<h2>progress vs images seen</h2><div class="grid g3"><div class="card"><h3>val mAP50</h3><div id="c1"></div></div><div class="card"><h3>val mAP50-95</h3><div id="c2"></div></div><div class="card"><h3>train box loss</h3><div id="c3"></div></div></div>
+<div class="legend" id="legend"></div>
+<h2 id="bench">performance benchmarks</h2><div id="kpis" class="grid g4"></div><div class="grid g2"><div class="card"><h3>Pipeline latency — measured on this machine</h3><div id="b1"></div><div id="b1n" class="note"></div></div><div class="card"><h3>Pipeline latency — Node prototype (reference)</h3><div id="b2"></div></div></div><div class="grid g2"><div class="card" id="b3"></div><div class="card" id="b4"></div></div><div class="grid g2"><div class="card" id="b5"></div><div class="card" id="b6"></div></div><div class="grid g2"><div class="card" id="b7"></div><div class="card" id="b8"></div></div>
+<h2>final per-class AP50 (full val)</h2><div class="card" id="final"><span class="note">available when a run finishes</span></div>
+<h2>subsets &amp; system</h2><div class="grid g2"><div class="card" id="subsets"></div><div class="card" id="sys"></div></div>
+</main>
+<script>
+const COL={'4k':'#6ea8fe','10k':'#a78bfa','20k':'#34d399'};
+const $=id=>document.getElementById(id);
+const fmtT=s=>{if(s==null)return'—';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m ${s%60}s`:`${s}s`};
+const pct=x=>x==null?'—':(x*100).toFixed(1)+'%';
+const num=x=>x==null?'—':x.toLocaleString();
+function lineChart(el,series,key,{ymin=null,fmt=v=>v.toFixed(2)}={}){
+  const W=420,H=230,L=44,R=10,T=10,B=28;
+  const pts=series.flatMap(s=>s.h.filter(p=>p[key]!=null).map(p=>[p.images_seen,p[key]]));
+  if(!pts.length){el.innerHTML='<span class="note">waiting for first epoch…</span>';return}
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x1=Math.max(...xs),y0=ymin!=null?ymin:Math.min(...ys),y1=Math.max(...ys)*1.08||1,yr=(y1-y0)||1;
+  const X=v=>L+(v/x1)*(W-L-R),Y=v=>T+(1-(v-y0)/yr)*(H-T-B);
+  let g='';for(let i=0;i<=4;i++){const v=y0+yr*i/4,y=Y(v);g+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text class="ax" x="${L-6}" y="${y+3}" text-anchor="end">${fmt(v)}</text>`}
+  for(let i=0;i<=4;i++){const v=x1*i/4;g+=`<text class="ax" x="${X(v)}" y="${H-8}" text-anchor="middle">${v>=1000?(v/1000).toFixed(0)+'k':v.toFixed(0)}</text>`}
+  const lines=series.map(s=>{const p=s.h.filter(q=>q[key]!=null);if(!p.length)return'';
+    const d=p.map((q,i)=>(i?'L':'M')+X(q.images_seen).toFixed(1)+','+Y(q[key]).toFixed(1)).join('');
+    const last=p[p.length-1];return `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2"/><circle cx="${X(last.images_seen)}" cy="${Y(last[key])}" r="3.5" fill="${s.c}"/>`}).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}${lines}</svg>`}
+function render(S){
+  try{renderBench(S)}catch(e){console.error('bench',e)}
+  $('upd').textContent='· '+new Date(S.now*1000).toLocaleTimeString();
+  $('runs').innerHTML=S.runs.map(r=>{const s=r.status,h=(s.history||[]).filter(p=>!s.epochs||p.epoch<=s.epochs),last=h[h.length-1]||{};
+    const ep=s.epochs?s.epoch/s.epochs:0,bp=s.batches?s.batch/s.batches:0,total=s.epochs?(Math.max(0,s.epoch-1)+bp)/s.epochs:0;
+    const L=s.loss||{};return `<div class="card"><h3>${r.size} images <span class="pill ${s.state}">${s.state}</span></h3>
+    <div class="note">overall ${(total*100).toFixed(1)}% · epoch ${s.epoch||0}/${s.epochs||'—'}</div><div class="bar"><i style="width:${total*100}%"></i></div>
+    <div class="note">batch ${s.batch||0}/${s.batches||'—'}</div><div class="bar"><i style="width:${bp*100}%"></i></div>
+    <div class="kv"><span>images/epoch</span><span>${num(s.train_images)}</span><span>speed</span><span>${s.img_per_s??'—'} img/s</span><span>elapsed</span><span>${fmtT(s.elapsed_s)}</span><span>ETA</span><span>${fmtT(s.eta_s)}</span>
+    <span>loss box / cls / dfl</span><span>${['box_loss','cls_loss','dfl_loss'].map(k=>L[k]!=null?L[k].toFixed(3):'—').join(' / ')}</span>
+    <span>val mAP50 / mAP50-95</span><span>${pct(last.map50)} / ${pct(last.map)}</span><span>P / R</span><span>${pct(last.precision)} / ${pct(last.recall)}</span></div>
+    ${s.state==='stalled'?`<div class="err">no heartbeat for ${Math.round(s.age_s||0)}s (process ${s.alive?'alive':'gone'})</div>`:''}${s.error?`<div class="err">${s.error}</div>`:''}</div>`}).join('');
+  const series=S.runs.map(r=>({h:(r.status.history||[]).filter(p=>!r.status.epochs||p.epoch<=r.status.epochs),c:COL[r.size]}));
+  lineChart($('c1'),series,'map50',{ymin:0,fmt:v=>(v*100).toFixed(1)+'%'});lineChart($('c2'),series,'map',{ymin:0,fmt:v=>(v*100).toFixed(1)+'%'});
+  lineChart($('c3'),series.map(s=>({c:s.c,h:s.h.map(p=>({images_seen:p.images_seen,v:p.train_loss&&p.train_loss.box_loss}))})),'v');
+  $('legend').innerHTML=S.runs.map(r=>`<span><i style="background:${COL[r.size]}"></i>${r.size}</span>`).join('')+'<span>x-axis: images seen (compare at equal data seen, not equal epochs)</span>';
+  const done=S.runs.filter(r=>r.final);
+  if(done.length){const cls=[...new Set(done.flatMap(r=>Object.keys(r.final.per_class)))];
+    const col=v=>`background:rgba(52,211,153,${Math.min(.85,v*1.1).toFixed(2)})`;
+    let t=`<table><tr><th>class</th>${done.map(r=>`<th>${r.size}</th>`).join('')}</tr>`;
+    cls.forEach(c=>{t+=`<tr><td>${c}</td>${done.map(r=>{const v=r.final.per_class[c];return v?`<td style="${col(v.ap50)}">${(v.ap50*100).toFixed(1)}</td>`:'<td>—</td>'}).join('')}</tr>`});
+    t+=`<tr><th>mAP50</th>${done.map(r=>`<th>${pct(r.final.map50)}</th>`).join('')}</tr><tr><th>mAP50-95</th>${done.map(r=>`<th>${pct(r.final.map)}</th>`).join('')}</tr></table>`;
+    if(done.length>1){const a=done[done.length-2].final.map50,b=done[done.length-1].final.map50;t+=`<p class="note">Δ mAP50 ${done[done.length-2].size} → ${done[done.length-1].size}: ${((b-a)*100).toFixed(1)} pts — ${(b-a)<0.01?'plateau: more data is not the bottleneck':'still improving: more data/epochs help'}</p>`}
+    $('final').innerHTML=t}
+  const sb=S.subsets;if(sb){const rare=['tab','dropdown','spinner','toggle','checkbox','radio'];
+    $('subsets').innerHTML=`<h3>Nested subsets</h3><table><tr><th>subset</th><th>images</th><th>apps/files</th>${rare.map(c=>`<th>${c}</th>`).join('')}</tr>`+
+      Object.entries(sb.subsets).map(([k,v])=>`<tr><td>${k}</td><td>${num(v.images)}</td><td>${num(v.groups)}</td>${rare.map(c=>`<td>${num(v.instances[c])}</td>`).join('')}</tr>`).join('')+
+      `<tr><td>val_small</td><td>${num(sb.val_small.images)}</td><td>—</td>${rare.map(c=>`<td>${num(sb.val_small.instances[c])}</td>`).join('')}</tr></table><p class="note">val_small is fixed across runs and covers rare classes; final eval uses all ${num(sb.val_full.images)} val images.</p>`}
+  const sy=S.system;$('sys').innerHTML=`<h3>Host</h3><div class="kv"><span>load avg (1/5/15m)</span><span>${sy.loadavg.map(x=>x.toFixed(2)).join(' / ')}</span><span>CPUs</span><span>${sy.cpus}</span><span>disk free</span><span>${sy.disk_free_gb} GB</span></div>`+
+    (S.build?`<h3 style="margin-top:12px">Dataset</h3><div class="kv"><span>train / val / calib images</span><span>${['train','val','calibration'].map(k=>num(S.build.splits[k].images)).join(' / ')}</span><span>split groups</span><span>${num(S.build.groups)}</span></div>`:'')}
+
+const STG=[['png_decode','PNG decode','#a78bfa'],['resize_letterbox','resize+pad','#c084fc'],['tensorize','tensorize','#fbbf24'],['inference','inference','#6ea8fe'],['postprocess','NMS/post','#34d399']];
+function stack(el,rows,keys,max){const W=560,rh=30,L=190,H=rows.length*rh+54,sc=(W-L-70)/max;let g='';
+  rows.forEach((r,i)=>{let x=L;const y=i*rh+8;g+=`<text class="ax" x="${L-8}" y="${y+15}" text-anchor="end" style="font-size:11px;fill:#e6ebff">${r.name}</text>`;
+    keys.forEach(([k,,c])=>{const v=r.v[k]||0;g+=`<rect x="${x}" y="${y}" width="${v*sc}" height="20" fill="${c}"/>`;x+=v*sc});
+    g+=`<text class="ax" x="${x+6}" y="${y+14}" style="font-size:11px">${r.total.toFixed(0)} ms</text>`});
+  const lx=L+50*sc,l2=L+35*sc;g+=`<line x1="${lx}" x2="${lx}" y1="0" y2="${rows.length*rh+4}" stroke="#f87171" stroke-dasharray="5 4"/><text class="ax" x="${lx+4}" y="${rows.length*rh+16}" style="fill:#f87171">50 ms</text><line x1="${l2}" x2="${l2}" y1="0" y2="${rows.length*rh+4}" stroke="#fbbf24" stroke-dasharray="2 4"/><text class="ax" x="${l2-4}" y="${rows.length*rh+16}" text-anchor="end" style="fill:#fbbf24">35 ms</text>`;
+  g+=keys.map(([,t,c],i)=>`<rect x="${L+i*95}" y="${rows.length*rh+28}" width="9" height="9" fill="${c}"/><text class="ax" x="${L+i*95+13}" y="${rows.length*rh+37}">${t}</text>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`}
+function renderTokens(T){
+  if(!T){$('b7').innerHTML='<h3>Output token usage</h3><p class="note">no data yet — run <code>python -m figma_ui_trainer.eval.token_bench --onnx …</code></p>';$('b8').innerHTML='';return}
+  const F=[['json_pretty','JSON (indent 2)','#f87171'],['json_min','JSON (minified)','#fbbf24'],['compact','compact list','#34d399'],['tap_only','tap-only list','#6ea8fe']];
+  const base=T.baseline_image_tokens.resized.p50,nat=T.baseline_image_tokens.native.p50,mx=Math.max(nat,...F.map(f=>T.tokens[f[0]].p95))*1.05,W=520,L=120,sc=(W-L-10)/mx,rh=26;
+  const rows=[['screenshot as image (resized)',base,base,'#94a3b8'],['screenshot as image (native)',nat,nat,'#64748b'],...F.map(([k,n,c])=>[n,T.tokens[k].p50,T.tokens[k].p95,c])];
+  let g=rows.map(([n,p,q,c],i)=>`<text class="ax" x="${L-6}" y="${i*rh+16}" text-anchor="end">${n}</text><rect x="${L}" y="${i*rh+4}" width="${Math.max(1,p*sc)}" height="16" fill="${c}" rx="2"/><line x1="${L+q*sc}" x2="${L+q*sc}" y1="${i*rh+6}" y2="${i*rh+18}" stroke="#e5e7eb"/><text class="ax" x="${L+Math.max(p,q)*sc+6}" y="${i*rh+16}">${Math.round(p)}${q>p?' (p95 '+Math.round(q)+')':''}</text>`).join('');
+  $('b7').innerHTML=`<h3>Output tokens per screenshot (p50 · tick = p95)</h3><svg viewBox="0 0 ${W+60} ${rows.length*rh+6}">${g}</svg><p class="note">${T.images} screenshots · ${T.detections.p50.toFixed(0)} detections/frame p50 (max ${T.detections.max.toFixed(0)})${T.merge&&T.merge.enabled?' after overlap merge (−'+T.merge.removed_pct_mean.toFixed(1)+'% duplicates)':''} · ${T.model} @ conf ${T.conf}</p>`;
+  $('b8').innerHTML=`<h3>Token detail</h3><table><tr><th>format</th><th>p50</th><th>p95</th><th>max</th><th>chars/4 p50</th><th>vs image p50</th></tr>`+F.map(([k,n])=>`<tr><td>${n}</td><td>${Math.round(T.tokens[k].p50)}</td><td>${Math.round(T.tokens[k].p95)}</td><td>${Math.round(T.tokens[k].max)}</td><td>${Math.round(T.chars_div4_p50[k])}</td><td class="${T.reduction_vs_image_pct_p50[k]>50?'ok':''}">${T.reduction_vs_image_pct_p50[k]>=0?'−':'+'}${Math.abs(T.reduction_vs_image_pct_p50[k]).toFixed(0)}%</td></tr>`).join('')+`</table><p class="note">≈${T.tokens_per_detection_compact.toFixed(1)} tokens/detection (compact). Image baseline = ⌈w·h/750⌉ after API downscale (long edge ≤1568, ≤1600 tok); device screens: ${Object.entries(T.device_reference_image_tokens).map(([k,v])=>k+' → '+v.resized+' ('+v.native+' native)').join(' · ')}.<br>Tokenizer: ${T.tokenizer}. <b style="color:var(--warn)">${T.caveat}</b></p>`}
+function renderBench(S){const B=S.benchmarks||{},L=B.latest,R=B.reference;
+  if(!L&&!R){$('kpis').innerHTML='<div class="card note">no benchmark data yet — run <code>python -m figma_ui_trainer.eval.latency_bench --weights …</code></div>';return}
+  const best=L&&L.results.reduce((a,b)=>a.pipeline_ms.total_p50<b.pipeline_ms.total_p50?a:b);
+  const bestMap=Math.max(0,...S.runs.filter(r=>r.final).map(r=>r.final.map50));
+  const live=R&&R.live_loop_540x1200_stream.reduce((a,b)=>a.processed_fps>b.processed_fps?a:b);
+  const K=(v,l,ok)=>`<div class="card kpi"><b class="${ok==null?'':ok?'ok':'no'}">${v}</b><span>${l}</span></div>`;
+  $('kpis').innerHTML=[best?K(best.pipeline_ms.total_p50.toFixed(0)+' ms','best full pipeline p50 now ('+best.provider+', '+best.input.join('×')+')',best.pipeline_ms.total_p50<=50):'',
+    best?K(Math.min(...L.results.map(r=>r.model_only_ms.p50)).toFixed(1)+' ms','best model-only p50 (FP32)',true):'',
+    live?K(live.processed_fps+' fps','live stream loop, '+live.config+' (ref)',live.processed_fps>=30):'',
+    R?K((R.model.params/1e6).toFixed(2)+' M','params · '+R.model.gflops_640+' GFLOPs · '+R.model.onnx_fp32_mb+' MB FP32'):'',
+    K((bestMap*100).toFixed(1)+'%','best full-val mAP50 (from scratch)',bestMap>=0.5)].join('');
+  if(L){const rows=L.results.map(r=>({name:`${r.provider} · ${r.input.join('×')}`,v:r.pipeline_ms,total:r.pipeline_ms.total_p50}));stack($('b1'),rows,STG,Math.max(60,...rows.map(r=>r.total)));
+    $('b1n').innerHTML=`${L.hardware.cpu} · load ${L.hardware.loadavg_1m.toFixed(1)} at start · ${new Date(L.created*1000).toLocaleString()} · ${L.label||''}<br>${L.caveat}`+(L.hardware.loadavg_1m>3?' <b style="color:var(--warn)">host was busy — CPU numbers inflated</b>':'')}
+  if(R){const rows=R.node_prototype.configs.map(c=>({name:c.name,v:{png_decode:c.decode_resize_pad,tensorize:c.tensorize,inference:c.inference},total:c.e2e_p50||c.sum_of_p50}));stack($('b2'),rows,STG,Math.max(60,...rows.map(r=>r.total)));}
+  if(L){$('b3').innerHTML=`<h3>Model-only inference (ms)</h3><table><tr><th>model · provider</th><th>p50</th><th>p95</th><th>p99</th><th>min</th></tr>`+L.results.map(r=>`<tr><td>${r.input.join('×')} · ${r.provider}</td><td>${r.model_only_ms.p50.toFixed(1)}</td><td>${r.model_only_ms.p95.toFixed(1)}</td><td>${r.model_only_ms.p99.toFixed(1)}</td><td>${r.model_only_ms.min.toFixed(1)}</td></tr>`).join('')+'</table>'}else $('b3').innerHTML='';
+  if(R){$('b4').innerHTML=`<h3>Screen capture over adb (emulator, reference)</h3><table><tr><th>method</th><th>rate</th><th>latency</th></tr>`+R.capture_adb_emulator.map(c=>`<tr><td>${c.method}</td><td>${c.fps} fps</td><td>${c.p50_ms?c.p50_ms.toFixed(0)+' ms (p95 '+c.p95_ms.toFixed(0)+')':'gap '+c.frame_gap_p50_ms+' ms'}</td></tr>`).join('')+'</table>';
+    $('b5').innerHTML=`<h3>Live stream loop (reference)</h3><table><tr><th>config</th><th>fps</th><th>infer</th><th>frame→result p50 / p95</th></tr>`+R.live_loop_540x1200_stream.map(c=>`<tr><td>${c.config}</td><td class="${c.processed_fps>=30?'ok':''}">${c.processed_fps}</td><td>${c.infer_p50_ms}</td><td>${c.frame_to_result_p50_ms} / ${c.frame_to_result_p95_ms} ms</td></tr>`).join('')+`</table><p class="note">targets: contract ${R.targets.contract_e2e_ms} ms e2e · fast path ${R.targets.fast_path_ms.join('–')} ms · cache hit ${R.targets.cache_hit_ms} ms</p>`}
+  renderTokens(B.tokens);
+  const done=S.runs.filter(r=>r.status.elapsed_s);
+  $('b6').innerHTML=`<h3>Accuracy &amp; training cost vs data</h3><table><tr><th>run</th><th>img/epoch</th><th>images seen</th><th>train time</th><th>img/s</th><th>full-val mAP50</th></tr>`+S.runs.map(r=>{const s=r.status,h=(s.history||[]).filter(p=>!s.epochs||p.epoch<=s.epochs),l=h[h.length-1];return `<tr><td>${r.size}</td><td>${num(s.train_images)}</td><td>${l?num(l.images_seen):'—'}</td><td>${fmtT(s.elapsed_s)}</td><td>${s.img_per_s??'—'}</td><td>${r.final?pct(r.final.map50):'—'}</td></tr>`}).join('')+'</table>'}
+let es;function connect(){es=new EventSource('/events');es.onopen=()=>{$('dot').className='dot on';$('conn').textContent='live'};
+  es.onmessage=e=>render(JSON.parse(e.data));es.onerror=()=>{$('dot').className='dot';$('conn').textContent='reconnecting…'}}
+connect();
+</script></body></html>

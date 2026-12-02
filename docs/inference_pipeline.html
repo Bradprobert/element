@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>element · inference pipeline</title><style>
+:root{--bg:#0b1020;--card:#141b30;--card2:#1a2340;--ink:#e6ebff;--mute:#93a0c8;--line:#2a3558;--acc:#6ea8fe;--acc2:#a78bfa;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#1b2a6b55,transparent),radial-gradient(900px 500px at 100% 0,#5b21b655,transparent),var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:56px 24px 96px}
+h1{font-size:42px;line-height:1.1;margin:0 0 8px;background:linear-gradient(90deg,#fff,#a5c4ff 40%,#c4b5fd);-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mute);max-width:760px;font-size:18px}
+h2{margin:64px 0 6px;font-size:26px}h2 small{display:block;color:var(--acc);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+p.lead{color:var(--mute);margin:0 0 20px;max-width:820px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px #0006}
+.kpi b{display:block;font-size:30px;letter-spacing:-.02em}.kpi span{color:var(--mute);font-size:13px}
+svg{width:100%;height:auto;display:block}.lbl{fill:var(--ink);font-size:13px}.val{fill:var(--mute);font-size:12px;font-family:ui-monospace,Menlo,monospace}.axis{fill:var(--mute);font-size:11px}
+.node{fill:#1c2750;stroke:#3b4b86;stroke-width:1.2}.t{fill:var(--ink);font-size:13px;font-weight:600}.s{fill:var(--mute);font-size:11px}.arrow{stroke:#6f82c4;stroke-width:1.6;fill:none}
+code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#0b1230;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#c8d4ff}
+pre{background:#0b1230;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow:auto;color:#cfd9ff;font:13px/1.55 ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}.ok{background:#064e3b;color:#6ee7b7}.warn{background:#5a4107;color:#fcd34d}.bad{background:#5f1a1a;color:#fca5a5}
+.callout{border-left:3px solid var(--warn);background:#2a2208;padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;color:#f6e7b0}
+.callout.good{border-color:var(--ok);background:#0a2a1f;color:#bdf3dc}
+footer{margin-top:64px;color:var(--mute);font-size:13px}
+
+.st{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.st.done{background:#064e3b;color:#6ee7b7}.st.part{background:#5a4107;color:#fcd34d}.st.todo{background:#3b1d1d;color:#fca5a5}.st.meas{background:#10305a;color:#93c5fd}
+nav{margin:18px 0 0;display:flex;gap:10px;flex-wrap:wrap}nav a{color:var(--acc);text-decoration:none;border:1px solid var(--line);padding:4px 12px;border-radius:99px;font-size:13px}
+</style></head><body><main>
+<nav><a href="pipeline_overview.html">data pipeline</a><a href="training_pipeline.html">training pipeline</a><a href="inference_pipeline.html">inference pipeline</a></nav>
+<h1 style="margin-top:22px">element · inference pipeline</h1><p class="sub">Planned @element/ui-vision pipeline with measured prototype latency (sharp + onnxruntime-node), byte-level data sizes, coordinate recovery for Android and iOS, and the open risks of the precision path.</p>
+<div class="callout" style="margin-top:24px"><b>Status.</b> <code>ui-vision-inference/src</code> is scaffold only (every module throws <code>TODO</code>). Everything numeric below was measured with a throw-away <i>prototype</i> of the same stages (sharp + onnxruntime-node 1.18, Node 22, Apple M1 Pro) on an untrained smoke checkpoint — latency is architecture-bound, so it carries over; accuracy does not.</div>
+<div class="grid g4" style="margin-top:20px">
+<div class="card kpi"><b>41 ms</b><span>best CPU e2e (raw RGBA · 384×640 · FP32), pre-NMS</span></div>
+<div class="card kpi"><b>≈ 21 ms</b><span>same with CoreML EP (sum of p50s)</span></div>
+<div class="card kpi"><b>78 ms</b><span>naive path: PNG · 640² · CPU</span></div>
+<div class="card kpi"><b>26 ms</b><span>PNG decode alone — largest pre-processing cost</span></div></div>
+
+<h2><small>01 · overview</small>Stages</h2>
+<p class="lead">One warm session, one static input shape. Letterbox padding is carried through the pipeline so postprocess can invert it exactly. The package returns coordinates only — no ADB, no device code.</p>
+<div class="card"><svg viewBox="0 0 1000 440" role="img" aria-label="inference pipeline"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6f82c4"/></marker></defs>
+<g class="s"><text x="20" y="22">findInteractableElements(buffer, opts)  — src/api/findInteractableElements.ts</text></g>
+<g style="opacity:.8"><rect class="node" x="20" y="40" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="32" y="62">Frame in</text><text class="s" x="32" y="80">PNG or raw RGBA</text></g>
+<g style="opacity:.8"><rect class="node" x="215" y="40" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="227" y="62">bufferDecode</text><text class="s" x="227" y="80">sharp → RGB u8</text></g>
+<g style="opacity:.8"><rect class="node" x="410" y="40" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="422" y="62">letterbox</text><text class="s" x="422" y="80">pad to [W,H] · keep pads</text></g>
+<g style="opacity:.8"><rect class="node" x="605" y="40" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="617" y="62">tensorize</text><text class="s" x="617" y="80">HWC u8 → CHW f32 /255</text></g>
+<g style="opacity:.8"><rect class="node" x="800" y="40" width="180" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="812" y="62">InferenceSession</text><text class="s" x="812" y="80">singleton · EP auto-detect</text></g>
+<g style="opacity:.8"><rect class="node" x="800" y="150" width="180" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="812" y="172">decodeDetections</text><text class="s" x="812" y="190">[1,17,N] → boxes+cls</text></g>
+<g style="opacity:.8"><rect class="node" x="605" y="150" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="617" y="172">nms</text><text class="s" x="617" y="190">per-class IoU</text></g>
+<g style="opacity:.8"><rect class="node" x="410" y="150" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="422" y="172">rescale</text><text class="s" x="422" y="190">un-letterbox → device px</text></g>
+<g style="opacity:.8"><rect class="node" x="215" y="150" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="227" y="172">compactSerializer</text><text class="s" x="227" y="190">toCompactPromptList()</text></g>
+<g style="opacity:.8"><rect class="node" x="20" y="150" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="32" y="172">UIElement[]</text><text class="s" x="32" y="190">{{class,bbox,conf,x,y}}</text></g>
+<path d="M190,72 H215" class="arrow" marker-end="url(#ah)"/><path d="M385,72 H410" class="arrow" marker-end="url(#ah)"/><path d="M580,72 H605" class="arrow" marker-end="url(#ah)"/><path d="M775,72 H800" class="arrow" marker-end="url(#ah)"/><path d="M890,104 V150" class="arrow" marker-end="url(#ah)"/><path d="M800,182 H775" class="arrow" marker-end="url(#ah)"/><path d="M605,182 H580" class="arrow" marker-end="url(#ah)"/><path d="M410,182 H385" class="arrow" marker-end="url(#ah)"/><path d="M215,182 H190" class="arrow" marker-end="url(#ah)"/>
+<rect class="node" x="20" y="250" width="960" height="150" rx="12" style="stroke:#a78bfa;stroke-dasharray:5 4;fill:#161e3d"/><text class="t" x="36" y="274">Precision path (planned) — MobileSAM + MobileNetV3-S, screenHashCache</text>
+<g style="opacity:.8"><rect class="node" x="36" y="290" width="170" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="48" y="312">hash(frame)</text><text class="s" x="48" y="330">sha1 raw / PNG bytes</text></g>
+<g style="opacity:.8"><rect class="node" x="240" y="290" width="200" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="252" y="312">cache lookup</text><text class="s" x="252" y="330">embedding 256×64×64 f32</text></g>
+<g style="opacity:.8"><rect class="node" x="474" y="290" width="200" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="486" y="312">SAM encoder 1024²</text><text class="s" x="486" y="330">miss only</text></g>
+<g style="opacity:.8"><rect class="node" x="708" y="290" width="250" height="64" rx="10" style="stroke:#f87171"/><text class="t" x="720" y="312">decoder → boxes → classifier</text><text class="s" x="720" y="330">N crops 224² → 13 cls</text></g>
+<path d="M206,322 H240" class="arrow" marker-end="url(#ah)"/><path d="M440,322 H474" class="arrow" marker-end="url(#ah)"/><path d="M674,322 H708" class="arrow" marker-end="url(#ah)"/>
+<path class="arrow" d="M340,354 C340,380 833,380 833,354" marker-end="url(#ah)" style="stroke-dasharray:4 3"/><text class="s" x="560" y="394">hit → skip encoder (&lt;10 ms target)</text>
+</svg></div>
+
+<h2><small>02 · dimensional analysis</small>Bytes through the pipeline</h2>
+<p class="lead">For a 1080×2400 Android screenshot. Each hop shrinks the data; the expensive part is getting from encoded bytes to pixels.</p>
+<div class="card"><table><tr><th>stage</th><th>shape</th><th>size</th><th>note</th></tr>
+<tr><td>PNG on the wire</td><td class="mono">1080×2400 (encoded)</td><td class="mono">≈ 0.6 MB</td><td>content-dependent; sample RICO screen</td></tr>
+<tr><td>raw RGBA framebuffer</td><td class="mono">1080×2400×4</td><td class="mono">10.4 MB</td><td>skips decode, but <code>adb exec-out screencap</code> raw took <b>1.2 s</b> per frame on the emulator (10 MB over the adb pipe)</td></tr>
+<tr><td>RGB u8</td><td class="mono">1080×2400×3</td><td class="mono">7.8 MB</td><td>after decode / alpha drop</td></tr>
+<tr><td>resized content</td><td class="mono">288×640×3</td><td class="mono">553 KB</td><td>s = 640/2400 = 0.267</td></tr>
+<tr><td>letterboxed u8</td><td class="mono">640×640×3 | 384×640×3</td><td class="mono">1.23 MB | 737 KB</td><td>pad 176 px each side (square) / 48 (rect)</td></tr>
+<tr><td>input tensor f32</td><td class="mono">1×3×640×640 | 1×3×640×384</td><td class="mono">4.9 MB | 2.9 MB</td><td>CHW, ÷255</td></tr>
+<tr><td>raw output f32</td><td class="mono">1×17×8400 | 1×17×5040</td><td class="mono">571 KB | 343 KB</td><td>4 box + 13 class scores / anchor</td></tr>
+<tr><td>final result</td><td class="mono">≤ ~370 × UIElement</td><td class="mono">≈ 10–30 KB JSON</td><td>or a compact prompt list (token-minimal)</td></tr></table></div>
+
+<h2><small>03 · dimensional analysis</small>Latency waterfall <span class="st meas">measured</span></h2>
+<p class="lead">p50 of 30–60 runs; p95 is up to 2× on this noisy host. NMS + rescale are not included (a naïve numpy NMS on 300 boxes costs ≈ 7 ms; a typed-array TS port should be a small fraction).</p>
+<div class="card"><svg viewBox="0 0 900 270" class="chart"><rect x="230.0" y="6" width="134.7" height="22" fill="#a78bfa"/><rect x="364.7" y="6" width="6.2" height="22" fill="#fbbf24"/><rect x="370.9" y="6" width="255.8" height="22" fill="#6ea8fe"/><text x="222" y="22" text-anchor="end" class="lbl">PNG · 640²</text><text x="634.8" y="22" class="val">78 ms</text><rect x="230.0" y="46" width="134.7" height="22" fill="#a78bfa"/><rect x="364.7" y="46" width="4.2" height="22" fill="#fbbf24"/><rect x="368.8" y="46" width="159.1" height="22" fill="#6ea8fe"/><text x="222" y="62" text-anchor="end" class="lbl">PNG · 384×640</text><text x="536.0" y="62" class="val">62 ms</text><rect x="230.0" y="86" width="34.8" height="22" fill="#a78bfa"/><rect x="264.8" y="86" width="6.2" height="22" fill="#fbbf24"/><rect x="271.1" y="86" width="255.8" height="22" fill="#6ea8fe"/><text x="222" y="102" text-anchor="end" class="lbl">RGBA · 640²</text><text x="534.9" y="102" class="val">60 ms</text><rect x="230.0" y="126" width="31.7" height="22" fill="#a78bfa"/><rect x="261.7" y="126" width="4.2" height="22" fill="#fbbf24"/><rect x="265.9" y="126" width="159.1" height="22" fill="#6ea8fe"/><text x="222" y="142" text-anchor="end" class="lbl">RGBA · 384×640</text><text x="433.0" y="142" class="val">41 ms</text><rect x="230.0" y="166" width="31.7" height="22" fill="#a78bfa"/><rect x="261.7" y="166" width="4.2" height="22" fill="#fbbf24"/><rect x="265.9" y="166" width="73.3" height="22" fill="#6ea8fe"/><text x="222" y="182" text-anchor="end" class="lbl">RGBA · 384×640 · CoreML</text><text x="347.2" y="182" class="val">21 ms (sum of p50s)</text>
+<line x1="490.0" y1="0" x2="490.0" y2="200" stroke="#f87171" stroke-width="1.6" stroke-dasharray="5 4"/><text x="496.0" y="12" class="axis" fill="#f87171" style="fill:#f87171">50 ms contract</text>
+<line x1="412.0" y1="14" x2="412.0" y2="200" stroke="#fbbf24" stroke-width="1" stroke-dasharray="2 4"/><text x="408.0" y="216" text-anchor="end" class="axis" style="fill:#fbbf24">35 ms fast-path target</text>
+<g transform="translate(230,234)"><rect width="12" height="12" fill="#a78bfa"/><text x="18" y="11" class="axis">decode + resize + pad (sharp)</text><rect x="240" width="12" height="12" fill="#fbbf24"/><text x="258" y="11" class="axis">tensorize</text><rect x="340" width="12" height="12" fill="#6ea8fe"/><text x="358" y="11" class="axis">ORT inference</text></g></svg>
+<div class="callout"><b>Reading it.</b> Meeting &lt;50 ms needs <i>two</i> things at once: avoid the 26 ms PNG decode (the RGBA rows assume frames already decoded in memory — e.g. from a video stream; raw RGBA <i>over adb</i> is not viable, see section 05) <i>and</i> use the rectangular 384×640 input (−38% inference). Even then FP32 CPU (41 ms) leaves no room for postprocess; INT8 and/or the CoreML EP (14 ms inference, p95 16 ms — far tighter than CPU) are what actually reach the 35 ms fast-path target.</div></div>
+
+<div class="grid g2" style="margin-top:16px">
+<div class="card"><h3 style="margin-top:0">Execution providers <span class="st meas">measured</span></h3><table><tr><th>EP · 384×640 · FP32</th><th>p50</th><th>p95</th></tr><tr><td>CPU</td><td class="mono">30.6 ms</td><td class="mono">71 ms</td></tr><tr><td>CoreML (221/233 nodes offloaded)</td><td class="mono">14.1 ms</td><td class="mono">16.4 ms</td></tr><tr><td>CUDA / DirectML</td><td colspan="2">not testable here</td></tr></table>
+<p style="color:var(--mute);font-size:13px">First CoreML session creation took ~4 s — hence the singleton, initialised at startup. INT8 behaviour on CoreML is untested.</p></div>
+<div class="card"><h3 style="margin-top:0">Cache key cost <span class="st meas">measured</span></h3><table><tr><th>hash</th><th>time</th></tr><tr><td>sha1 over raw RGBA (10.4 MB)</td><td class="mono">5.2 ms</td></tr><tr><td>md5 over raw RGBA</td><td class="mono">17.9 ms</td></tr><tr><td>sharp 32×72 thumbnail + sha1</td><td class="mono">6.8 ms</td></tr><tr><td>sha1 over encoded PNG (0.6 MB)</td><td class="mono">≈ 0.3 ms <span class="st todo">derived</span></td></tr></table>
+<p style="color:var(--mute);font-size:13px">The &lt;10 ms cache-hit budget is eaten by hashing raw frames: hash the encoded bytes (or use sha1, never md5), and avoid thumbnailing just to hash.</p></div></div>
+
+<h2><small>04 · dimensional analysis</small>Coordinate recovery</h2>
+<div class="card"><svg viewBox="0 0 1000 250"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6f82c4"/></marker></defs>
+<g transform="translate(20,10)"><rect x="0" y="0" width="84" height="187" fill="#1d2a5a" stroke="#6ea8fe"/><text class="t" x="0" y="206">device 1080×2400</text><text class="s" x="0" y="222">tap (540, 1125)</text><circle cx="42" cy="88" r="5" fill="#f87171"/><rect x="21" y="71" width="29" height="12" fill="#f8717155" stroke="#f87171"/></g>
+<g transform="translate(250,10)"><rect x="0" y="0" width="187" height="187" fill="#1a2340" stroke="#3b4b86"/><rect x="48" y="0" width="84" height="187" fill="#5b3216" stroke="#fb923c"/><circle cx="90" cy="88" r="5" fill="#f87171"/><text class="t" x="0" y="206">net 640×640 (letterbox)</text><text class="s" x="0" y="222">detection cx,cy = (320, 300) · w,h = (100, 40)</text><text class="s" x="0" y="238">pad_x = 176, pad_y = 0, s = 0.2667</text></g>
+<g class="arrow"><path d="M240,98 H116" marker-end="url(#ah)"/></g>
+<g transform="translate(520,20)"><text class="t" x="0" y="14">Inverse (src/postprocess/rescale.ts)</text>
+<text class="s" x="0" y="40">x_img = (cx − pad_x) / s = (320 − 176)/0.2667 = 540</text><text class="s" x="0" y="58">y_img = (cy − pad_y) / s = 300 / 0.2667 = 1125</text><text class="s" x="0" y="76">w = 100 / s = 375 px · h = 40 / s = 150 px</text>
+<text class="s" x="0" y="104">Android:  tap = (x_img, y_img) px      (adb input tap)</text><text class="s" x="0" y="122">iOS:      tap = (x_img, y_img) / scale  (pt, @2x/@3x)</text><text class="s" x="0" y="140">e.g. (540, 1125) px on 1170×2532 @3× → (180, 375) pt</text>
+<text class="s" x="0" y="168">Clamp to [0,W−1]×[0,H−1] after un-padding; drop boxes whose</text><text class="s" x="0" y="184">centre falls inside the pad band (they cannot exist on screen).</text></g></svg>
+<table style="margin-top:6px"><tr><th>unit conversion at the net input</th><th>Android 1080×2400 @2.625</th><th>iPhone 1170×2532 @3×</th></tr>
+<tr><td>net scale s = 640 / long side</td><td class="mono">0.267</td><td class="mono">0.253</td></tr><tr><td>1 net px =</td><td class="mono">3.75 device px</td><td class="mono">3.96 px = 1.32 pt</td></tr>
+<tr><td>min touch target (48 dp / 44 pt) at net</td><td class="mono">33.6 px</td><td class="mono">33.4 px</td></tr><tr><td>content size inside 640²</td><td class="mono">288×640</td><td class="mono">296×640</td></tr></table></div>
+
+<h2><small>05 · live stream</small>Can it run in real time? Emulator test <span class="st meas">measured</span></h2>
+<p class="lead">Pixel 1080×2400 emulator (API 36, <code>test_avd_1</code>) scrolling Settings continuously; frames from <code>adb exec-out screenrecord --output-format=h264</code>, decoded with ffmpeg (PyAV), fed to the 13-class YOLOv8n smoke model. Python prototype, latest-frame-wins (stale frames dropped), no NMS.</p>
+<div class="card"><svg viewBox="0 0 1000 150"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#6f82c4"/></marker></defs>
+<g><g><rect class="node" x="10" y="40" width="170" height="64" rx="10" style="stroke:#3b4b86"/><text class="t" x="22" y="62">screenrecord</text><text class="s" x="22" y="80">device H.264 · 4–8 Mbps</text></g><g><rect class="node" x="210" y="40" width="170" height="64" rx="10" style="stroke:#3b4b86"/><text class="t" x="222" y="62">adb pipe</text><text class="s" x="222" y="80">0.6–1.6 MB/s</text></g><g><rect class="node" x="410" y="40" width="170" height="64" rx="10" style="stroke:#3b4b86"/><text class="t" x="422" y="62">decode thread</text><text class="s" x="422" y="80">ffmpeg · ≈0.2 ms + 3–4 ms RGB</text></g><g><rect class="node" x="610" y="40" width="170" height="64" rx="10" style="stroke:#3b4b86"/><text class="t" x="622" y="62">latest-frame slot</text><text class="s" x="622" y="80">overwrite · drop stale</text></g><g><rect class="node" x="810" y="40" width="180" height="64" rx="10" style="stroke:#3b4b86"/><text class="t" x="822" y="62">detector worker</text><text class="s" x="822" y="80">pre 4 ms → ONNX → post</text></g></g>
+<path d="M180,72 H210" class="arrow" marker-end="url(#ah)"/><path d="M380,72 H410" class="arrow" marker-end="url(#ah)"/><path d="M580,72 H610" class="arrow" marker-end="url(#ah)"/><path d="M780,72 H810" class="arrow" marker-end="url(#ah)"/>
+<text class="s" x="610" y="130">detector never queues: it always takes the newest frame</text></svg>
+<h3>Capture options (adb, emulator)</h3>
+<table><tr><th>method</th><th>per frame / rate</th><th>bytes</th><th>verdict</th></tr>
+<tr><td><code>screencap -p</code> (PNG)</td><td class="mono">255 ms p50 (p95 411) → 3.9 fps</td><td class="mono">196 KB</td><td><span class="st todo">too slow</span> for streaming; fine for single taps</td></tr>
+<tr><td><code>screencap</code> raw RGBA</td><td class="mono">1,234 ms p50 → 0.8 fps</td><td class="mono">10.4 MB</td><td><span class="st todo">worse</span> — adb pipe bandwidth (≈8 MB/s) dominates</td></tr>
+<tr><td><code>screenrecord</code> H.264 1080×2400</td><td class="mono">≈56 fps delivered, 17.7 ms frame gap</td><td class="mono">1.6 MB/s</td><td><span class="st done">viable</span></td></tr>
+<tr><td><code>screenrecord</code> H.264 540×1200</td><td class="mono">≈60 fps, 16.6 ms gap, first frame 0.33 s</td><td class="mono">0.6 MB/s</td><td><span class="st done">best</span> — 540×1200 already covers the 288×640 net content</td></tr></table>
+<p style="color:var(--mute);font-size:13px">screenrecord emits frames only when the screen changes (variable frame rate) and stops after 3 min (<code>--time-limit</code> max) — restart it in the capture driver. The 56–60 fps figure was measured while scrolling.</p>
+<h3>End-to-end detector loop (540×1200 stream, 15 s each)</h3>
+<table><tr><th>config</th><th>processed fps</th><th>infer p50</th><th>frame→result p50 / p95</th></tr>
+<tr><td>CPU · 640² · FP32</td><td class="mono">16.4</td><td class="mono">49 ms</td><td class="mono">71 / 141 ms</td></tr>
+<tr><td>CPU · 384×640 · FP32</td><td class="mono">19.9</td><td class="mono">35 ms</td><td class="mono">49 / 99 ms</td></tr>
+<tr><td>CoreML · 384×640 · FP32</td><td class="mono"><b>46.3</b> (695 of 708 frames)</td><td class="mono">8.7 ms</td><td class="mono"><b>14 / 23 ms</b></td></tr></table>
+<div class="callout good"><b>Yes — with the right setup.</b> Video-stream capture at half size plus the CoreML (or another accelerator) EP sustains ≈46 fps with 14 ms frame→result latency and almost no dropped frames. CPU-only FP32 manages ≈20 fps with a heavy tail (p95 ≈100 ms): enough for agent loops and <code>wait_for_ui_stability</code>, not for smooth 30 fps tracking. Not measured: encoder/capture latency before a frame reaches the decoder (adds roughly one to a few frame times), NMS, INT8, physical devices, iOS (<code>simctl</code> / idb capture rates).</div></div>
+
+<h2><small>06 · risks</small>Precision path &amp; open items</h2>
+<div class="card"><table><tr><th>item</th><th>dimension</th><th>status</th></tr>
+<tr><td>SAM encoder input 1024×1024</td><td>2.56× the pixels of 640² (4.3× of 384×640) before any ViT cost</td><td><span class="st todo">unmeasured — highest risk vs 45–80 ms</span></td></tr>
+<tr><td>Embedding cache entry</td><td>256×64×64 f32 = 4.2 MB per screen → 8 screens ≈ 34 MB</td><td><span class="st part">size from SAM spec</span></td></tr>
+<tr><td>Classifier on proposals</td><td>N×3×224×224; 50 proposals = 30 MB f32 and ≈ 2.8 G MACs (MobileNetV3-S ≈ 56 M MACs, published)</td><td><span class="st part">cap N (≈30) to hold &lt;10 ms</span></td></tr>
+<tr><td>INT8 quantization</td><td>weights ÷4; speed-up and accuracy delta unknown</td><td><span class="st todo">needs calibration set rebuild</span></td></tr>
+<tr><td>iOS validation</td><td>no iOS-native annotated data; letterbox/retina maths verified on paper only</td><td><span class="st todo">open</span></td></tr>
+<tr><td>Rectangular input shape</td><td><code>manifest.inputShape</code> already allows [W,H]; Ultralytics exports 640×384 (H×W) cleanly</td><td><span class="st meas">export verified</span></td></tr></table>
+<div class="callout good"><b>Recommended defaults for the real implementation:</b> accept decoded RGB frames first-class (source: H.264 stream captured at ≈540×1200; PNG as fallback), input shape 384×640 (stride-32 multiples, re-check on 20:9 devices), CoreML/CUDA EP auto-detect with CPU fallback, session warm-up at startup, hash encoded bytes with sha1.</div></div>
+<footer>Measured with throw-away scripts (not in the repo) on an Apple M1 Pro, onnxruntime-node 1.18, sharp 0.33, FP32, untrained 13-class YOLOv8n smoke checkpoint, single 1080×2400 RICO screen. Estimates and derived values are labelled.</footer></main></body></html>

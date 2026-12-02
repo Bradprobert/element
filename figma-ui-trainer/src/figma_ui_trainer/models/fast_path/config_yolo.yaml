@@ -1,7 +1,21 @@
-# Placeholder YOLOv8-nano hyperparameters. TODO: tune for real training runs.
+# YOLOv8-nano fast-path hyperparameters (overridable via CLI flags in train_yolo.py).
+# Pretrained COCO weights + rectangular portrait 384x640 (W=384, H=640) cuts 40% FLOPs vs 640^2.
 model: yolov8n.pt
-imgsz: 640
+imgsz: [640, 384]   # ultralytics expects [H, W]
 epochs: 100
-batch: 16
+batch: 32
 lr0: 0.01
 optimizer: auto
+max_det: 500
+patience: 20
+cos_lr: true
+# Layout-faithful augmentation for mobile UI: never flip text/layout horizontally or vertically.
+fliplr: 0.0
+flipud: 0.0
+mosaic: 0.4
+hsv_h: 0.01
+hsv_s: 0.4
+hsv_v: 0.3
+scale: 0.25
+translate: 0.05
+degrees: 0.0

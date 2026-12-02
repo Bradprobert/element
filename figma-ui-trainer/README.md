@@ -1,63 +1,37 @@
 # figma-ui-trainer
 
-Python training pipeline (managed with [uv](https://docs.astral.sh/uv/)) for
-the models behind `@element/ui-vision`. See the repo root `ARCHITECTURE.md`
-for the full contract.
+Clean-room Python training, export, INT8 quantization, and validation pipeline for [`element-mcp`](../element-mcp/), licensed under Apache-2.0.
 
-## What this produces
+All training data comes exclusively from open-source UI libraries and Figma:
+- **`figma_rest`** — Figma REST API scraper (`GET /v1/files/:key`, `GET /v1/images/:key?scale=2`) targeting curated open-source Community UI kits in `configs/figma_kits.yaml`.
+- **`figma_plugin`** — Exact-labeled screen bundles exported by [`figma-data-plugin`](../figma-data-plugin/).
+- **`oss_dom`** — Headless Playwright mobile captures from [`data-factory/dom-synth`](../data-factory/dom-synth/) (Material 3 Android, Cupertino iOS, Ionic, AntD Mobile, shadcn).
 
-- **Fast path**: a YOLOv8-nano detector (static 640x640 input) trained on a
-  mix of public-dataset seed data and Figma-derived fine-tuning data.
-- **Precision path**: a MobileSAM region-proposal model + a
-  MobileNetV3-Small classifier, for higher-fidelity (but slower) detection,
-  with an embedding-cache-friendly design.
-- Exported, optimized, and INT8-quantized ONNX artifacts plus a
-  `manifest.json` (validated against the root `manifest.schema.json`) under
-  `artifacts/<version>/`.
-
-## Data sources
-
-Data collection is pluggable via the `DataSource` interface
-(`src/figma_ui_trainer/data/sources/base.py`):
-
-| Source | Status | Notes |
-|---|---|---|
-| `public_dataset_source` | stub | Loader for a pre-labeled public Android UI dataset (RICO/Enrico-style). Real bboxes already present; used as pretrain seed data. |
-| `figma_source` | stub | Pulls internal Figma files via the Figma REST API (`FIGMA_API_TOKEN`). Derives *exact* bboxes/classes from Figma node geometry — no manual labeling needed. Used for fine-tuning. |
-| `web_scraper_source` | stub, **experimental/TODO** | Scrapes generic web UI screenshots with no ground truth. Must be paired with `data/labeling/weak_labeler.py` for heuristic/OCR-assisted pseudo-labels. Lower priority. |
-
-`data/dataset_builder.py` merges sources into YOLO-format train/val/
-calibration splits under `data/processed/`.
-
-## Quickstart (once implemented — not functional yet)
+## Quickstart
 
 ```bash
-uv sync
-uv run python -m figma_ui_trainer.data.dataset_builder   # TODO
-uv run python -m figma_ui_trainer.models.fast_path.train_yolo   # TODO
-uv run pytest
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -e .
+
+# Ingest clean-room sources
+python -m figma_ui_trainer.data.dataset_builder ingest --source oss_dom
+python -m figma_ui_trainer.data.dataset_builder ingest --source figma_plugin
+# Optional (requires FIGMA_API_TOKEN and kit keys in configs/figma_kits.yaml):
+# python -m figma_ui_trainer.data.dataset_builder ingest --source figma_rest
+
+# Build YOLO splits + 224^2 crops + stratified calibration set
+python -m figma_ui_trainer.data.dataset_builder build --augment 1
+python -m figma_ui_trainer.data.qa overlay && python -m figma_ui_trainer.data.qa check
+pytest
 ```
 
-No commands above are expected to work yet — this module is currently a
-scaffold of stubs with TODOs, not a working pipeline.
+## Export, Quantization & Showcase Data
 
-## Layout
-
-```
-src/figma_ui_trainer/
-  config.py              # pydantic Settings: paths, hyperparams, static input sizes
-  data/
-    schema.py            # canonical BBox / Annotation / Sample models
-    sources/             # pluggable DataSource implementations (see table above)
-    labeling/            # weak_labeler.py for web_scraper_source
-    synthetic.py          # resolution/theme/DPI variation generator for Figma exports
-    dataset_builder.py    # merges sources -> YOLO-format splits
-  models/
-    fast_path/            # YOLOv8-nano training
-    precision_path/        # MobileSAM + MobileNetV3-Small classifier training
-  export/                  # ONNX export, graph optimization, INT8 quantization, manifest.json writer
-  eval/                    # accuracy (mAP) + latency benchmarking
-  labels/labels.yaml       # shared class taxonomy
-data/                      # raw/interim/processed datasets (gitignored, see data/.gitkeep notes)
-artifacts/                 # versioned export outputs (gitignored; see artifacts/README note)
+```bash
+pip install -e ".[train]"
+python -m figma_ui_trainer.models.fast_path.train_yolo
+python -m figma_ui_trainer.export.to_onnx --weights artifacts/runs/fast_path/weights/best.pt --out artifacts/v0.1.0/fast_path.onnx
+python -m figma_ui_trainer.export.quantize_int8 --onnx artifacts/v0.1.0/fast_path.onnx --out artifacts/v0.1.0/fast_path_int8.onnx
+python -m figma_ui_trainer.export.manifest --version 0.1.0 --onnx artifacts/v0.1.0/fast_path_int8.onnx
+python -m figma_ui_trainer.eval.export_site_data
 ```

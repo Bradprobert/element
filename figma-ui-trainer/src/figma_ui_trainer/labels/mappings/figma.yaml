@@ -1,0 +1,36 @@
+# Figma component/instance NAME & plugin-tag patterns -> taxonomy.
+# First match wins; applied to PLUGIN/COMPONENT_SET/INSTANCE/COMPONENT/FRAME nodes.
+# Node-type heuristics (TEXT, IMAGE_FILL, VECTOR_ICON) live in figma_source.py.
+# null = deliberately dropped.
+exact:
+  button: button
+  text_input: text_input
+  checkbox: checkbox
+  radio: radio
+  toggle: toggle
+  icon: icon
+  text_label: text_label
+  image: image
+  tab: tab
+  list_item: list_item
+  card: card
+  dropdown: dropdown
+  spinner: spinner
+
+patterns:
+  # Non-targets first (OS chrome & unsupported widgets)
+  - {match: "status\\s*-?\\s*bar|home\\s*indicator|keyboard|dynamic\\s*island|\\bnotch\\b|navigation\\s*bar|system\\s*bar", to: null}
+  - {match: "linear\\s*progress|progress\\s*bar|seek\\s*bar|\\bslider\\b", to: null}
+  # Rare interactive controls (Material 3, iOS 18 / Cupertino, Ionic, AntD, shadcn)
+  - {match: "spinner|loader|loading|activity\\s*indicator|circular\\s*progress|progress\\s*(circle|ring)|refresh\\s*control|\\bsk-", to: spinner}
+  - {match: "\\bradio\\b|radio\\s*button|m3\\s*radio", to: radio}
+  - {match: "check\\s*-?box|checkmark|check\\s*list", to: checkbox}
+  - {match: "toggle|switch|ios\\s*switch|cupertino\\s*switch", to: toggle}
+  - {match: "drop\\s*-?down|select(?!ed)|picker|combo\\s*box|exposed\\s*dropdown|menu\\s*anchor", to: dropdown}
+  - {match: "text\\s*-?field|text\\s*-?input|input\\s*field|search\\s*bar|textarea|otp|pin\\s*input|outlined\\s*field|filled\\s*field", to: text_input}
+  - {match: "\\btab\\b(?!\\s*bar)|tab\\s*item|segmented\\s*(control|button)|segment\\s*item|bottom\\s*nav\\s*item|nav\\s*destination", to: tab}
+  - {match: "list\\s*item|\\bcell\\b|menu\\s*item|table\\s*row|settings\\s*row|ios\\s*row", to: list_item}
+  - {match: "\\bcard\\b|elevated\\s*card|filled\\s*card|outlined\\s*card", to: card}
+  - {match: "button|\\bbtn\\b|\\bcta\\b|\\bfab\\b|floating\\s*action|chip|pill\\s*action|action\\s*sheet\\s*item", to: button}
+  - {match: "\\bicon\\b|icons?/|ld\\.semantic\\.icon|^_?ic[_-]|sf\\s*symbol|material\\s*symbol|logo", to: icon}
+  - {match: "avatar|image|photo|picture|thumbnail|illustration|hero\\s*media", to: image}

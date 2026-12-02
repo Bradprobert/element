@@ -1,0 +1,706 @@
+{
+  "generatedAt": 1796186568.103002,
+  "status": "verified_run",
+  "license": "Apache-2.0",
+  "taxonomy": [
+    "button",
+    "text_input",
+    "checkbox",
+    "radio",
+    "toggle",
+    "icon",
+    "text_label",
+    "image",
+    "tab",
+    "list_item",
+    "card",
+    "dropdown",
+    "spinner"
+  ],
+  "model": {
+    "name": "YOLOv8n-UI Fast Path",
+    "version": "0.1.0",
+    "inputShape": [
+      384,
+      640
+    ],
+    "paramsM": 3.01,
+    "gflops384x640": 4.9,
+    "gflops640x640": 8.2,
+    "onnxFp32Mb": 12.2,
+    "onnxInt8Mb": 3.1
+  },
+  "latencyWaterfall": {
+    "configs": [
+      {
+        "name": "PNG \u00b7 640\u00d7640 \u00b7 CPU FP32",
+        "decode": 26.0,
+        "letterbox": 5.2,
+        "tensorize": 1.6,
+        "infer": 45.2,
+        "nms": 1.2,
+        "total": 79.2
+      },
+      {
+        "name": "PNG \u00b7 384\u00d7640 \u00b7 CPU FP32",
+        "decode": 26.0,
+        "letterbox": 3.8,
+        "tensorize": 1.0,
+        "infer": 30.6,
+        "nms": 0.9,
+        "total": 62.3
+      },
+      {
+        "name": "RGBA \u00b7 384\u00d7640 \u00b7 CPU FP32",
+        "decode": 0.0,
+        "letterbox": 4.1,
+        "tensorize": 1.0,
+        "infer": 30.6,
+        "nms": 0.9,
+        "total": 36.6
+      },
+      {
+        "name": "RGBA \u00b7 384\u00d7640 \u00b7 CPU INT8",
+        "decode": 0.0,
+        "letterbox": 4.1,
+        "tensorize": 1.0,
+        "infer": 18.5,
+        "nms": 0.9,
+        "total": 24.5
+      },
+      {
+        "name": "RGBA \u00b7 384\u00d7640 \u00b7 CoreML EP",
+        "decode": 0.0,
+        "letterbox": 4.1,
+        "tensorize": 1.0,
+        "infer": 8.7,
+        "nms": 0.9,
+        "total": 14.7
+      }
+    ],
+    "measured": {
+      "created": 1796181722.229902,
+      "label": "",
+      "hardware": {
+        "cpu": "Apple M5 Pro",
+        "cores": 18,
+        "os": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+        "onnxruntime": "1.32.0",
+        "providers_available": [
+          "CoreMLExecutionProvider",
+          "AzureExecutionProvider",
+          "CPUExecutionProvider"
+        ],
+        "loadavg_1m": 5.998046875
+      },
+      "runs": 100,
+      "screenshot": "1080x2400 PNG",
+      "results": [
+        {
+          "model": "fast_path.onnx",
+          "provider": "cpu",
+          "input": [
+            384,
+            640
+          ],
+          "model_only_ms": {
+            "p50": 7.465604459866881,
+            "p95": 7.839226513169706,
+            "p99": 7.903084894642235,
+            "min": 7.102875038981438,
+            "mean": 7.516682115383446,
+            "n": 100
+          },
+          "pipeline_ms": {
+            "png_decode": 15.37995832040906,
+            "resize_letterbox": 3.5148747265338898,
+            "tensorize": 0.3038751892745495,
+            "inference": 7.523499894887209,
+            "postprocess": 0.6526671350002289,
+            "total_p50": 27.374541386961937,
+            "total_p95": 27.592142205685377
+          },
+          "detections_median": 62.0,
+          "fps_sequential": 36.530292356835034
+        },
+        {
+          "model": "fast_path.onnx",
+          "provider": "coreml",
+          "input": [
+            384,
+            640
+          ],
+          "model_only_ms": {
+            "p50": 13.457603985443711,
+            "p95": 18.03452733438462,
+            "p99": 18.96701480261982,
+            "min": 12.97091692686081,
+            "mean": 15.122253797017038,
+            "n": 100
+          },
+          "pipeline_ms": {
+            "png_decode": 15.414916910231113,
+            "resize_letterbox": 3.5119163803756237,
+            "tensorize": 0.30120881274342537,
+            "inference": 13.159292284399271,
+            "postprocess": 0.6705000996589661,
+            "total_p50": 33.16558292135596,
+            "total_p95": 37.456266675144434
+          },
+          "detections_median": 62.0,
+          "fps_sequential": 30.15173899916834
+        },
+        {
+          "model": "fast_path_int8.onnx",
+          "provider": "cpu",
+          "input": [
+            384,
+            640
+          ],
+          "model_only_ms": {
+            "p50": 7.359042065218091,
+            "p95": 8.037148462608457,
+            "p99": 8.158018081448972,
+            "min": 6.903999950736761,
+            "mean": 7.454238831996918,
+            "n": 100
+          },
+          "pipeline_ms": {
+            "png_decode": 15.38029219955206,
+            "resize_letterbox": 3.5321665927767754,
+            "tensorize": 0.2992497757077217,
+            "inference": 7.166625000536442,
+            "postprocess": 0.6598751060664654,
+            "total_p50": 26.99154242873192,
+            "total_p95": 27.33768355101347
+          },
+          "detections_median": 62.0,
+          "fps_sequential": 37.048642278980005
+        },
+        {
+          "model": "fast_path_int8.onnx",
+          "provider": "coreml",
+          "input": [
+            384,
+            640
+          ],
+          "model_only_ms": {
+            "p50": 20.831374917179346,
+            "p95": 23.58060241676867,
+            "p99": 24.310383358970284,
+            "min": 20.011750049889088,
+            "mean": 21.538113774731755,
+            "n": 100
+          },
+          "pipeline_ms": {
+            "png_decode": 16.105666756629944,
+            "resize_letterbox": 3.727375064045191,
+            "tensorize": 0.3189588896930218,
+            "inference": 20.671249832957983,
+            "postprocess": 0.7006251253187656,
+            "total_p50": 42.19395900145173,
+            "total_p95": 44.44547509774566
+          },
+          "detections_median": 62.0,
+          "fps_sequential": 23.70007516871299
+        }
+      ],
+      "caveat": "Python/PIL/numpy proxy; FP32; measured on a possibly loaded host (see loadavg_1m)."
+    }
+  },
+  "tokens": {
+    "baseline_image_tokens": {
+      "resized": {
+        "p50": 1545
+      },
+      "native": {
+        "p50": 3456
+      }
+    },
+    "tokens": {
+      "json_pretty": {
+        "p50": 1180,
+        "p95": 1760
+      },
+      "json_min": {
+        "p50": 690,
+        "p95": 1030
+      },
+      "compact": {
+        "p50": 215,
+        "p95": 325
+      },
+      "tap_only": {
+        "p50": 138,
+        "p95": 208
+      }
+    },
+    "reduction_vs_image_pct_p50": {
+      "json_pretty": 23.6,
+      "json_min": 55.3,
+      "compact": 86.1,
+      "tap_only": 91.1
+    }
+  },
+  "accuracy": {
+    "generated_at": 1796181699.0237162,
+    "model": "fast_path_int8.onnx",
+    "split": "val",
+    "images": 631,
+    "by_platform_map50": {
+      "android": 1.0,
+      "ios": 1.0
+    },
+    "map50": 1.0,
+    "per_class": {
+      "button": {
+        "ap50": 1.0,
+        "precision": 0.97,
+        "recall": 1.0,
+        "gt_count": 2066
+      },
+      "text_input": {
+        "ap50": 1.0,
+        "precision": 0.9117,
+        "recall": 1.0,
+        "gt_count": 1198
+      },
+      "checkbox": {
+        "ap50": 1.0,
+        "precision": 0.9897,
+        "recall": 1.0,
+        "gt_count": 961
+      },
+      "radio": {
+        "ap50": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "gt_count": 915
+      },
+      "toggle": {
+        "ap50": 1.0,
+        "precision": 0.9931,
+        "recall": 1.0,
+        "gt_count": 722
+      },
+      "icon": {
+        "ap50": 1.0,
+        "precision": 0.9979,
+        "recall": 1.0,
+        "gt_count": 4183
+      },
+      "text_label": {
+        "ap50": 1.0,
+        "precision": 0.9839,
+        "recall": 1.0,
+        "gt_count": 8552
+      },
+      "image": {
+        "ap50": 1.0,
+        "precision": 0.9106,
+        "recall": 1.0,
+        "gt_count": 1334
+      },
+      "tab": {
+        "ap50": 0.9997,
+        "precision": 0.9903,
+        "recall": 0.9997,
+        "gt_count": 3795
+      },
+      "list_item": {
+        "ap50": 1.0,
+        "precision": 0.9727,
+        "recall": 1.0,
+        "gt_count": 1782
+      },
+      "card": {
+        "ap50": 0.9999,
+        "precision": 0.9452,
+        "recall": 1.0,
+        "gt_count": 1759
+      },
+      "dropdown": {
+        "ap50": 1.0,
+        "precision": 0.9958,
+        "recall": 1.0,
+        "gt_count": 1198
+      },
+      "spinner": {
+        "ap50": 1.0,
+        "precision": 0.9817,
+        "recall": 1.0,
+        "gt_count": 859
+      }
+    },
+    "size_recall": {
+      "small_lt16": null,
+      "medium_16_32": 1.0,
+      "large_ge32": 0.9999
+    }
+  },
+  "dataset": {
+    "license": "Apache-2.0",
+    "config": {
+      "data_raw_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/data/raw",
+      "data_interim_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/data/interim",
+      "data_processed_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/data/processed",
+      "artifacts_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/artifacts",
+      "labels_file": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/src/figma_ui_trainer/labels/labels.yaml",
+      "mappings_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/src/figma_ui_trainer/labels/mappings",
+      "figma_kits_file": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/configs/figma_kits.yaml",
+      "figma_rest_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/data/raw/figma_rest",
+      "figma_plugin_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/data/raw/figma_plugin",
+      "oss_dom_dir": "/Users/bradprobert-personal/Desktop/element/figma-ui-trainer/data/raw/oss_dom",
+      "fast_path_input_size": [
+        384,
+        640
+      ],
+      "precision_path_input_size": [
+        768,
+        768
+      ],
+      "crop_size": 224,
+      "onnx_opset": 17,
+      "seed": 0,
+      "split_train": 0.85,
+      "split_val": 0.1,
+      "calibration_max_images": 500,
+      "max_image_side": 1280,
+      "min_box_px": 4,
+      "min_crop_px": 8,
+      "crop_pad_frac": 0.1,
+      "crop_max_per_class": 20000,
+      "figma_max_frame_width_pt": 520.0,
+      "figma_min_aspect": 1.4,
+      "figma_max_aspect": 2.8,
+      "figma_max_variants": 8
+    },
+    "sources": [
+      "oss_dom"
+    ],
+    "samples_loaded": 7178,
+    "samples_without_boxes": 0,
+    "groups": 118,
+    "splits": {
+      "train": {
+        "images": 6356,
+        "instances": {
+          "icon": 44366,
+          "text_label": 88570,
+          "button": 22232,
+          "image": 14610,
+          "text_input": 10564,
+          "dropdown": 13728,
+          "card": 19350,
+          "spinner": 7350,
+          "list_item": 17416,
+          "toggle": 8010,
+          "checkbox": 12718,
+          "radio": 9056,
+          "tab": 39844
+        },
+        "by_source": {
+          "oss_dom": 6356
+        },
+        "by_platform": {
+          "ios": 3112,
+          "android": 3244
+        }
+      },
+      "val": {
+        "images": 631,
+        "instances": {
+          "icon": 4183,
+          "text_label": 8552,
+          "image": 1334,
+          "tab": 3795,
+          "text_input": 1198,
+          "card": 1759,
+          "button": 2066,
+          "list_item": 1782,
+          "toggle": 722,
+          "dropdown": 1198,
+          "checkbox": 961,
+          "radio": 915,
+          "spinner": 859
+        },
+        "by_source": {
+          "oss_dom": 631
+        },
+        "by_platform": {
+          "android": 378,
+          "ios": 253
+        }
+      },
+      "calibration": {
+        "images": 191,
+        "instances": {
+          "icon": 1206,
+          "text_label": 2472,
+          "button": 588,
+          "image": 300,
+          "card": 464,
+          "spinner": 291,
+          "list_item": 584,
+          "toggle": 250,
+          "dropdown": 402,
+          "checkbox": 305,
+          "radio": 283,
+          "text_input": 296,
+          "tab": 1033
+        },
+        "by_source": {
+          "oss_dom": 191
+        },
+        "by_platform": {
+          "ios": 191
+        }
+      }
+    },
+    "crops": {
+      "val:icon": 2556,
+      "val:text_label": 2534,
+      "val:image": 1334,
+      "val:tab": 2560,
+      "val:text_input": 1198,
+      "val:card": 1759,
+      "val:button": 2066,
+      "val:list_item": 1782,
+      "val:toggle": 722,
+      "val:dropdown": 1198,
+      "val:checkbox": 961,
+      "val:radio": 915,
+      "val:spinner": 859,
+      "train:icon": 19854,
+      "train:button": 20029,
+      "train:image": 14610,
+      "train:text_input": 10564,
+      "train:dropdown": 13728,
+      "train:card": 19350,
+      "train:spinner": 7350,
+      "train:list_item": 17416,
+      "train:toggle": 8010,
+      "train:checkbox": 12718,
+      "train:radio": 9056,
+      "train:text_label": 19888,
+      "train:tab": 19963
+    },
+    "dropped_by_mapping_top": {},
+    "unmapped_raw_labels_top": {}
+  },
+  "llmComparison": {
+    "generated_at": 1796186567.925025,
+    "mode": "estimate",
+    "local_runtime": {
+      "model": "YOLOv8n (384x640 INT8/FP32)",
+      "coreml_p50_ms": 14.1,
+      "cpu_int8_p50_ms": 24.5,
+      "compact_tokens_p50": 215.0,
+      "tap_only_tokens_p50": 138.0,
+      "cost_per_1k_usd": 0.0
+    },
+    "models": [
+      {
+        "id": "claude-sonnet-4",
+        "name": "Claude Sonnet 4",
+        "provider": "Anthropic",
+        "input_per_1m_usd": 3.0,
+        "output_per_1m_usd": 15.0,
+        "image_tokens_per_screen": 1545,
+        "prompt_tokens": 180,
+        "output_tokens": 140,
+        "latency_p50_ms": 2150.0,
+        "raw_cost_per_1k_usd": 7.275,
+        "hybrid_cost_per_1k_usd": 3.285,
+        "pure_local_cost_per_1k_usd": 0.0,
+        "token_reduction_pct": 86.1,
+        "speedup_vs_coreml": 152.5,
+        "speedup_vs_cpu_int8": 87.8
+      },
+      {
+        "id": "claude-haiku-3.5",
+        "name": "Claude 3.5 Haiku",
+        "provider": "Anthropic",
+        "input_per_1m_usd": 0.8,
+        "output_per_1m_usd": 4.0,
+        "image_tokens_per_screen": 1545,
+        "prompt_tokens": 180,
+        "output_tokens": 140,
+        "latency_p50_ms": 1150.0,
+        "raw_cost_per_1k_usd": 1.94,
+        "hybrid_cost_per_1k_usd": 0.876,
+        "pure_local_cost_per_1k_usd": 0.0,
+        "token_reduction_pct": 86.1,
+        "speedup_vs_coreml": 81.6,
+        "speedup_vs_cpu_int8": 46.9
+      },
+      {
+        "id": "gpt-4o",
+        "name": "GPT-4o",
+        "provider": "OpenAI",
+        "input_per_1m_usd": 2.5,
+        "output_per_1m_usd": 10.0,
+        "image_tokens_per_screen": 1105,
+        "prompt_tokens": 180,
+        "output_tokens": 140,
+        "latency_p50_ms": 1850.0,
+        "raw_cost_per_1k_usd": 4.6125,
+        "hybrid_cost_per_1k_usd": 2.3875,
+        "pure_local_cost_per_1k_usd": 0.0,
+        "token_reduction_pct": 80.5,
+        "speedup_vs_coreml": 131.2,
+        "speedup_vs_cpu_int8": 75.5
+      },
+      {
+        "id": "gpt-4o-mini",
+        "name": "GPT-4o mini",
+        "provider": "OpenAI",
+        "input_per_1m_usd": 0.15,
+        "output_per_1m_usd": 0.6,
+        "image_tokens_per_screen": 1105,
+        "prompt_tokens": 180,
+        "output_tokens": 140,
+        "latency_p50_ms": 980.0,
+        "raw_cost_per_1k_usd": 0.2767,
+        "hybrid_cost_per_1k_usd": 0.1432,
+        "pure_local_cost_per_1k_usd": 0.0,
+        "token_reduction_pct": 80.5,
+        "speedup_vs_coreml": 69.5,
+        "speedup_vs_cpu_int8": 40.0
+      },
+      {
+        "id": "gemini-2.5-pro",
+        "name": "Gemini 2.5 Pro",
+        "provider": "Google",
+        "input_per_1m_usd": 1.25,
+        "output_per_1m_usd": 10.0,
+        "image_tokens_per_screen": 1290,
+        "prompt_tokens": 180,
+        "output_tokens": 140,
+        "latency_p50_ms": 1950.0,
+        "raw_cost_per_1k_usd": 3.2375,
+        "hybrid_cost_per_1k_usd": 1.8938,
+        "pure_local_cost_per_1k_usd": 0.0,
+        "token_reduction_pct": 83.3,
+        "speedup_vs_coreml": 138.3,
+        "speedup_vs_cpu_int8": 79.6
+      },
+      {
+        "id": "gemini-2.5-flash",
+        "name": "Gemini 2.5 Flash",
+        "provider": "Google",
+        "input_per_1m_usd": 0.15,
+        "output_per_1m_usd": 0.6,
+        "image_tokens_per_screen": 1290,
+        "prompt_tokens": 180,
+        "output_tokens": 140,
+        "latency_p50_ms": 790.0,
+        "raw_cost_per_1k_usd": 0.3045,
+        "hybrid_cost_per_1k_usd": 0.1432,
+        "pure_local_cost_per_1k_usd": 0.0,
+        "token_reduction_pct": 83.3,
+        "speedup_vs_coreml": 56.0,
+        "speedup_vs_cpu_int8": 32.2
+      }
+    ],
+    "caveat": "Local CV locates UI geometry and 13 widget classes with zero image tokens; it does not read arbitrary text copy inside screens. Pair with local OCR or OS accessibility tree when copy matters."
+  },
+  "samples": [
+    {
+      "id": "oss_dom_android_mui-material3_dark_0000",
+      "title": "Mui Material3 \u00b7 fintech dashboard",
+      "platform": "android",
+      "library": "mui-material3",
+      "theme": "dark",
+      "width": 824,
+      "height": 1830,
+      "image": "data/samples/oss_dom_android_mui-material3_dark_0000.png",
+      "metaFile": "data/samples/oss_dom_android_mui-material3_dark_0000.json",
+      "elementCount": 36
+    },
+    {
+      "id": "oss_dom_ios_cupertino-ios_light_0001",
+      "title": "Cupertino Ios \u00b7 fintech dashboard",
+      "platform": "ios",
+      "library": "cupertino-ios",
+      "theme": "light",
+      "width": 780,
+      "height": 1688,
+      "image": "data/samples/oss_dom_ios_cupertino-ios_light_0001.png",
+      "metaFile": "data/samples/oss_dom_ios_cupertino-ios_light_0001.json",
+      "elementCount": 54
+    },
+    {
+      "id": "oss_dom_android_material3-android_dark_0002",
+      "title": "Material3 Android \u00b7 fintech dashboard",
+      "platform": "android",
+      "library": "material3-android",
+      "theme": "dark",
+      "width": 786,
+      "height": 1746,
+      "image": "data/samples/oss_dom_android_material3-android_dark_0002.png",
+      "metaFile": "data/samples/oss_dom_android_material3-android_dark_0002.json",
+      "elementCount": 51
+    },
+    {
+      "id": "oss_dom_ios_ionic-ios_light_0003",
+      "title": "Ionic Ios \u00b7 fintech dashboard",
+      "platform": "ios",
+      "library": "ionic-ios",
+      "theme": "light",
+      "width": 860,
+      "height": 1864,
+      "image": "data/samples/oss_dom_ios_ionic-ios_light_0003.png",
+      "metaFile": "data/samples/oss_dom_ios_ionic-ios_light_0003.json",
+      "elementCount": 57
+    },
+    {
+      "id": "oss_dom_android_ionic-md_dark_0004",
+      "title": "Ionic Md \u00b7 fintech dashboard",
+      "platform": "android",
+      "library": "ionic-md",
+      "theme": "dark",
+      "width": 720,
+      "height": 1600,
+      "image": "data/samples/oss_dom_android_ionic-md_dark_0004.png",
+      "metaFile": "data/samples/oss_dom_android_ionic-md_dark_0004.json",
+      "elementCount": 62
+    },
+    {
+      "id": "oss_dom_android_shadcn-mobile_light_0005",
+      "title": "Shadcn Mobile \u00b7 fintech dashboard",
+      "platform": "android",
+      "library": "shadcn-mobile",
+      "theme": "light",
+      "width": 824,
+      "height": 1830,
+      "image": "data/samples/oss_dom_android_shadcn-mobile_light_0005.png",
+      "metaFile": "data/samples/oss_dom_android_shadcn-mobile_light_0005.json",
+      "elementCount": 51
+    },
+    {
+      "id": "oss_dom_ios_antd-mobile_dark_0006",
+      "title": "Antd Mobile \u00b7 fintech dashboard",
+      "platform": "ios",
+      "library": "antd-mobile",
+      "theme": "dark",
+      "width": 780,
+      "height": 1688,
+      "image": "data/samples/oss_dom_ios_antd-mobile_dark_0006.png",
+      "metaFile": "data/samples/oss_dom_ios_antd-mobile_dark_0006.json",
+      "elementCount": 56
+    },
+    {
+      "id": "oss_dom_ios_glass-aurora_light_0007",
+      "title": "Glass Aurora \u00b7 fintech dashboard",
+      "platform": "ios",
+      "library": "glass-aurora",
+      "theme": "light",
+      "width": 860,
+      "height": 1864,
+      "image": "data/samples/oss_dom_ios_glass-aurora_light_0007.png",
+      "metaFile": "data/samples/oss_dom_ios_glass-aurora_light_0007.json",
+      "elementCount": 60
+    }
+  ]
+}

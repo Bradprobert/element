@@ -1,114 +1,72 @@
 # Architecture & Contract
 
 This document is the authoritative contract between `figma-ui-trainer`
-(producer of models) and `ui-vision-inference` + `scripts` (consumers).
-It intentionally says nothing about model internals beyond what the
-consumers need to know.
+(producer of clean-room models) and `element-mcp` (consumer, Python `stdio`
+MCP server). All components and released weights are Apache-2.0 licensed and
+trained exclusively on open-source UI libraries and Figma designs.
 
-## 1. Input / output contract (`@element/ui-vision`)
+## 1. Input / output contract (`element-mcp`)
 
-### Input
+### Input (MCP `find_interactable_elements`)
 
-One of:
-- A PNG-encoded screenshot buffer (`Buffer` / `Uint8Array`), or
-- A raw RGBA pixel buffer plus explicit `{ width, height }`.
-
-Optional `FindOptions` (see `ui-vision-inference/src/types.ts`) select the
-path (`"fast" | "precision" | "auto"`), a confidence threshold, and the
-target device resolution for coordinate scaling (defaults to the input
-image's own resolution if omitted).
+- Either `image_path` (local screenshot file) or `image_base64` (PNG/JPEG/WebP or raw RGBA).
+- Optional target scaling & filtering:
+  - `device_width`, `device_height` — target device pixel/point dimensions (defaults to input image dimensions).
+  - `platform` — `"android"` or `"ios"`.
+  - `scale_factor` — divide pixel coordinates by `scale_factor` (e.g. `3.0` on `@3x` iOS to return logical points; `1.0` on Android `px`).
+  - `min_confidence` — score threshold (default `0.25`).
+  - `merge` — merge overlapping same-class contained boxes and cross-class near-duplicates (default `true`).
+  - `output_format` — `"compact"` (`[i] class @(x,y) WxH conf`), `"tap_only"` (`[i] class @(x,y)`), or `"json"`.
 
 ### Output
 
-JSON array of detections:
+Structured JSON elements (and/or token-minimal compact list):
 
 ```jsonc
 [
   {
-    "class": "button",          // one of labels.yaml taxonomy
-    "bbox": { "x": 120, "y": 880, "width": 240, "height": 96 }, // device px
+    "class": "button",
+    "bbox": { "x": 120, "y": 880, "width": 240, "height": 96 },
     "confidence": 0.94,
-    "x": 240,                    // tap center, device-scaled, int px
+    "x": 240,
     "y": 928
   }
 ]
 ```
 
-`x`/`y` are the tap-center coordinates in the *target device's* coordinate
-space (e.g. 1080x2400), already un-letterboxed and rescaled from the
-model's static input shape. The package returns coordinates only; it is the
-caller's (MCP tool's) responsibility to run
-`adb shell input tap <x> <y>`. No ADB code lives in this workspace.
+`x`/`y` are the tap-center coordinates in the target device coordinate space,
+un-letterboxed and rescaled from the model's static input shape (`[384, 640]`
+portrait default). `element-mcp` never invokes ADB or device automation APIs;
+the caller/agent uses the returned coordinates.
 
-## 2. Dual-path rationale
+## 2. Dual-path roadmap
 
-Two inference paths trade off latency against precision. Callers (or the
-`"auto"` heuristic in `findInteractableElements`) pick per-call.
+### Fast path (Phase 1 — active) — YOLOv8-nano, single pass
+- Static portrait input `[384, 640]` (`[1, 3, 640, 384]` NCHW float32), cutting 40% of pixels/FLOPs vs `640x640` with identical vertical resolution.
+- Target: **15–35 ms** end-to-end (`~14 ms` CoreML FP32, `<35 ms` CPU INT8).
+- Single-stage anchor-free detector predicting all 13 UI classes directly.
 
-### Fast path — YOLOv8-nano, single pass
+### Precision path (Phase 2 — planned) — MobileSAM + MobileNetV3-Small
+- Class-agnostic MobileSAM region proposals + MobileNetV3-Small classifier (`224x224` crops), paired with an image-hash embedding cache (`<10 ms` repeat screens).
 
-- Target: **15-35ms** end-to-end (CPU, static 640x640 input).
-- Single-stage anchor-free detector, directly predicts class + bbox.
-- Good default for dense UI screens where every screen changes and we
-  cannot rely on caching.
+## 3. Clean-room data factory
 
-### Precision path — MobileSAM + MobileNetV3-Small classifier
+All training data comes from permissively licensed sources:
+1. `figma_rest`: Figma REST API (`GET /v1/files/:key?plugin_data=shared`, `GET /v1/images/:key?scale=2`) scraping curated open-source Figma Community kits (`configs/figma_kits.yaml`).
+2. `figma_plugin`: `figma-data-plugin/` procedurally synthesizes dense Android & iOS screens inside Figma from Community component sets, writes exact `sharedPluginData.element.class` tags, and exports 2x PNG + tree bundles.
+3. `oss_dom`: `data-factory/dom-synth/` renders procedural Android (Material 3 / Ionic MD) and iOS (Cupertino / Ionic iOS / AntD Mobile) + shadcn screens in headless Playwright Chromium with exact `getBoundingClientRect()` ground-truth bounding boxes.
 
-- Target: **45-80ms** end-to-end (CPU) on a *new/changed* screen.
-- MobileSAM produces class-agnostic region proposals/masks -> boxes;
-  MobileNetV3-Small classifies each proposal into the UI taxonomy.
-- Higher-fidelity boxes (useful for small/overlapping targets) at the cost
-  of two forward passes.
-- **Embedding cache**: MobileSAM's image embedding is the expensive part.
-  `src/cache/screenHashCache.ts` hashes the incoming screen buffer; on a
-  cache hit (unchanged screen) we reuse the cached embedding and only rerun
-  the lightweight decode + classification, targeting **<10ms**. This makes
-  the precision path viable for repeated polling of a mostly-static screen.
+## 4. Artifact handoff: `manifest.json`
 
-### Choosing a path
+`figma-ui-trainer` writes versioned directories under `figma-ui-trainer/artifacts/<version>/`:
 
-`"auto"` mode (see `src/pipelines/` and `src/api/findInteractableElements.ts`)
-is expected to default to the fast path, and fall back to / opportunistically
-use the precision path when the screen-hash cache indicates a repeat screen
-(near-free precision refinement) or when the caller explicitly asks for
-higher accuracy. Exact heuristic is a TODO in the stub.
-
-## 3. Artifact handoff: `manifest.json`
-
-`figma-ui-trainer` is the **producer**. Each training/export run writes a
-version directory under `figma-ui-trainer/artifacts/<version>/` containing:
-
-```
+```text
 artifacts/<version>/
-  fast_path.onnx
-  precision_sam.onnx
-  precision_classifier.onnx
-  manifest.json
+  fast_path.onnx            # static [1, 3, 640, 384], opset 17 (FP32 or INT8)
+  manifest.json             # validated against manifest.schema.json
 ```
 
-`manifest.json` MUST conform to `manifest.schema.json` at the repo root.
-`ui-vision-inference` and `scripts` are **consumers**: `scripts/promote-
-models.ts` validates a given version's `manifest.json` against the schema
-before copying the ONNX files + manifest into
-`ui-vision-inference/models/{fast_path,precision_path}/`, and
-`scripts/ci/check-manifest.ts` runs the same validation in CI.
-
-The manifest fields (see `manifest.schema.json` for the normative
-definition) cover:
-
-- `modelVersion` — semver-ish string identifying this export.
-- `inputShape` — static `[width, height]` the ONNX graph was exported with.
-- `letterbox` — padding/scale metadata (`padTop`, `padBottom`, `padLeft`,
-  `padRight`, `scale`) so the inference package can un-letterbox detections
-  back to original image coordinates before device-scaling them.
-- `labelMap` — index -> class name, must match `labels/labels.yaml`.
-- `quantization` — `"fp32"` or `"int8"`.
-- `executionProvidersTested` — ONNX Runtime execution providers this
-  artifact was validated against (e.g. `["cpu", "coreml"]`).
-- `latencyMs` — measured `{ p50, p95, p99 }` per path, from
-  `figma-ui-trainer/src/figma_ui_trainer/eval/latency_bench.py` and/or
-  `scripts/bench/latency-regression.ts`.
-
-No other implicit contract exists between the two sides — if the inference
-package needs something from the trainer, it goes in the manifest schema
-first.
+`manifest.json` MUST validate against `manifest.schema.json` at the repo root and
+carries `modelVersion`, `inputShape`, `letterbox`, `labelMap`, `quantization`,
+`executionProvidersTested`, `latencyMs`, and optional `sha256`, `license`, and
+`trainingSources`.

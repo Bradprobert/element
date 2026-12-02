@@ -1,0 +1,27 @@
+# Open-source DOM renderer labels (explicit data-ui-class + ARIA roles) -> 13-class taxonomy.
+exact:
+  button: button
+  text_input: text_input
+  checkbox: checkbox
+  radio: radio
+  toggle: toggle
+  icon: icon
+  text_label: text_label
+  image: image
+  tab: tab
+  list_item: list_item
+  card: card
+  dropdown: dropdown
+  spinner: spinner
+  # Standard ARIA roles fallback
+  textbox: text_input
+  searchbox: text_input
+  switch: toggle
+  combobox: dropdown
+  listbox: dropdown
+  menuitem: list_item
+  listitem: list_item
+  option: list_item
+  img: image
+  progressbar: spinner
+  status: null

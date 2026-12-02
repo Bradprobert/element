@@ -1,30 +1,29 @@
 [project]
 name = "figma-ui-trainer"
-version = "0.0.1"
-description = "Trains fast-path (YOLOv8-nano) and precision-path (MobileSAM + MobileNetV3-Small) models for locating Android UI elements, using public-dataset pretraining + Figma-derived fine-tuning data, and exports quantized ONNX artifacts + manifest.json for @element/ui-vision."
+version = "0.1.0"
+description = "Clean-room training, export, INT8 quantization, and validation pipeline for @element/element-mcp, built on Figma Community kits, Figma Plugin screen synthesis, and open-source UI library DOM capture."
 readme = "README.md"
+license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
-  # Training (fast path)
-  "ultralytics",
-  # ONNX export / graph optimization / quantization
-  "onnx",
-  "onnxruntime",
-  "onnxoptimizer",
-  # NOTE: onnxruntime's transformer graph-optimizer tool; pin once export.py
-  # actually depends on a specific API surface.
-  "onnxruntime-tools",
-  # Data models / config
-  "pydantic",
-  "pydantic-settings",
-  # Figma REST API client
-  "requests",
-  # Tests
-  "pytest",
+  "pydantic>=2.6",
+  "pydantic-settings>=2.2",
+  "pyyaml>=6.0",
+  "numpy>=1.26",
+  "pillow>=10.0",
+  "tqdm>=4.66",
+  "requests>=2.31",
+  "jsonschema>=4.21",
+  "pytest>=8.0",
 ]
 
-[tool.uv]
-# TODO: add dev-dependency-groups (lint/format) once tooling choices are made.
+[project.optional-dependencies]
+train = [
+  "ultralytics>=8.3",
+  "onnx>=1.16",
+  "onnxruntime>=1.18",
+  "tiktoken>=0.7",
+]
 
 [build-system]
 requires = ["hatchling"]

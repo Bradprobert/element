@@ -1,11 +1,14 @@
 # Root-level ignores shared across all sub-projects.
-# Each sub-project may also have its own, more specific .gitignore.
-
 node_modules/
 dist/
 .venv/
 __pycache__/
-data/
+/figma-ui-trainer/data/
 artifacts/
 *.onnx
+*.pt
 .DS_Store
+site/dist/
+figma-data-plugin/dist/
+data-factory/dom-synth/dist/
+demo/*.mp4
