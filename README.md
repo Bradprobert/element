@@ -5,11 +5,12 @@
 **Sub-10ms local UI vision for mobile agents — clean-room `YOLOv8n` ONNX + Python `stdio` MCP.**
 
 [![Apache-2.0](https://img.shields.io/badge/Apache--2.0-10b981?style=for-the-badge)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/element-mcp?style=for-the-badge&color=3b82f6)](https://pypi.org/project/element-mcp/)
 [![Release v0.1.0](https://img.shields.io/github/v/release/Bradprobert/element?style=for-the-badge&color=06b6d4)](https://github.com/Bradprobert/element/releases/tag/v0.1.0)
 [![CPU p50](https://img.shields.io/badge/CPU%20p50-7.4%20ms-22d3ee?style=for-the-badge)](#benchmarks)
 [![INT8 Size](https://img.shields.io/badge/INT8-5.8%20MB-6366f1?style=for-the-badge)](#benchmarks)
 
-[Quickstart](#quickstart) • [Benchmarks](#benchmarks) • [Watch 30s Demo Video](https://github.com/Bradprobert/element/releases/download/v0.1.0/element_demo.mp4)
+[Live Showcase](https://bradprobert.github.io/element/) • [Quickstart](#quickstart) • [Benchmarks](#benchmarks) • [Watch 30s Demo Video](https://github.com/Bradprobert/element/releases/download/v0.1.0/element_demo.mp4)
 
 <br />
 
@@ -30,6 +31,12 @@ Add `element-mcp` to any MCP client (auto-downloads verified `v0.1.0` weights on
     }
   }
 }
+```
+
+Or install with `pip`:
+
+```bash
+pip install element-mcp && element-mcp
 ```
 
 Tools: **`find_interactable_elements`** (compact tap coords `@(x,y)` across 13 classes), **`get_model_info`**, **`render_wireframe_svg`**.

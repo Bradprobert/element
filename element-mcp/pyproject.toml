@@ -1,11 +1,11 @@
 [project]
 name = "element-mcp"
 version = "0.1.0"
-description = "Sub-20ms local UI element vision MCP stdio server for Android & iOS agents. Powered by ONNX Runtime and clean-room YOLOv8-nano."
+description = "Sub-10ms local UI vision MCP stdio server for Android & iOS agents. Powered by ONNX Runtime and clean-room YOLOv8-nano."
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-authors = [{ name = "element contributors" }]
+authors = [{ name = "Bradley Probert", email = "bradprobert96@gmail.com" }]
 keywords = ["mcp", "ui-detection", "mobile-agents", "onnxruntime", "android", "ios", "computer-vision"]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -30,9 +30,10 @@ dev = ["pytest>=8.0"]
 element-mcp = "element_mcp.server:main"
 
 [project.urls]
-Homepage = "https://github.com/bradprobert/element"
-Repository = "https://github.com/bradprobert/element"
-Issues = "https://github.com/bradprobert/element/issues"
+Homepage = "https://github.com/Bradprobert/element"
+Documentation = "https://bradprobert.github.io/element/"
+Repository = "https://github.com/Bradprobert/element"
+Issues = "https://github.com/Bradprobert/element/issues"
 
 [build-system]
 requires = ["hatchling"]

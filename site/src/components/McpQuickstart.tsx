@@ -23,10 +23,7 @@ const TABS = [
   "mcpServers": {
     "element": {
       "command": "uvx",
-      "args": ["element-mcp"],
-      "env": {
-        "ELEMENT_MCP_MODEL_DIR": "/path/to/element/figma-ui-trainer/artifacts/v0.1.0"
-      }
+      "args": ["element-mcp"]
     }
   }
 }`,
@@ -38,11 +35,8 @@ const TABS = [
     code: `{
   "mcpServers": {
     "element": {
-      "command": "element-mcp",
-      "args": [
-        "--model-dir",
-        "/path/to/element/figma-ui-trainer/artifacts/v0.1.0"
-      ]
+      "command": "uvx",
+      "args": ["element-mcp"]
     }
   }
 }`,
@@ -70,11 +64,13 @@ asyncio.run(main())`,
   },
   {
     id: "local",
-    label: "Local Artifacts",
-    hint: "Local Python venv",
-    code: `cd element-mcp
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -e .
+    label: "pip / Local",
+    hint: "PyPI install or local repo",
+    code: `# Install via pip (auto-downloads v0.1.0 weights on first run)
+pip install element-mcp && element-mcp
+
+# Or run from cloned repo with local artifacts
+cd element-mcp && pip install -e .
 element-mcp --model-dir ../figma-ui-trainer/artifacts/v0.1.0`,
   },
   {
